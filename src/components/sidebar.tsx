@@ -13,10 +13,10 @@ type Props = {
 };
 
 const SideBarData = [
-  { label: "Learn", href: "/learn", iconSrc: "/learn.svg" },
-  { label: "Leaderbaord", href: "/leaderboard", iconSrc: "/leaderboard.svg" },
-  { label: "Quests", href: "/quests", iconSrc: "/quests.svg" },
-  { label: "shop", href: "/shop", iconSrc: "/shop.svg" },
+  { label: "Aprender", href: "/learn", iconSrc: "/learn.svg" },
+  { label: "Ranking", href: "/leaderboard", iconSrc: "/leaderboard.svg" },
+  { label: "Missões", href: "/quests", iconSrc: "/quests.svg" },
+  { label: "Loja", href: "/shop", iconSrc: "/shop.svg" },
 ];
 
 export const SideBar = ({ className }: Props) => {
@@ -30,8 +30,8 @@ export const SideBar = ({ className }: Props) => {
     >
       <Link href="/learn">
         <div className="flex items-center gap-x-3 pb-7 pl-4 pt-8">
-          <Image src="/mascot.svg" alt="Mascot" height={40} width={40} />
-          <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
+          <Image src="/mascot.svg" alt="Mascote" height={40} width={40} />
+          <h1 className="text-xl font-extrabold text-green-600">
             {SITE_NAME}
           </h1>
         </div>

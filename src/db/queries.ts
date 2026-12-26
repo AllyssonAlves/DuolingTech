@@ -169,7 +169,9 @@ export const getLesson = cache(async (id?: number) => {
       challenges: {
         orderBy: (challenges, { asc }) => [asc(challenges.order)],
         with: {
-          challengeOptions: true,
+          challengeOptions: {
+            orderBy: (options, { asc }) => [asc(options.id)],
+          },
           challengeProgress: {
             where: eq(challengeProgress.userId, userId),
           },

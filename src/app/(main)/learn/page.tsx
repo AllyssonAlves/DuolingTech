@@ -18,9 +18,8 @@ import { Quests } from "@/components/quests";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} | Learn`,
-  description:
-    `Learn a new language with ${SITE_NAME}. Choose from a variety of languages and start learning today.`,
+  title: `${SITE_NAME} | Aprender`,
+  description: "Continue de onde parou e avance nas lições.",
 };
 
 const LearnPage = async () => {

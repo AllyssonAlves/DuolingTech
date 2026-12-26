@@ -4,9 +4,8 @@ import { List } from "./_components/list";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} | Courses`,
-  description:
-    `Learn a new language with ${SITE_NAME}. Choose from a variety of languages and start learning today.`,
+  title: `${SITE_NAME} | Cursos`,
+  description: "Escolha um curso de tecnologia e comece a aprender hoje.",
 };
 
 const CoursesPage = async () => {
@@ -20,7 +19,7 @@ const CoursesPage = async () => {
 
   return (
     <div className="mx-auto h-full max-w-[912px] px-3">
-      <h1 className="text-2xl font-bold text-neutral-700">Language Courses</h1>
+      <h1 className="text-2xl font-bold text-neutral-700">Cursos</h1>
       <List courses={courses} activreCourseId={userProgress?.activeCourseId} />
     </div>
   );

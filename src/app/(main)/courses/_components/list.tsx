@@ -3,7 +3,7 @@
 import { courses, userProgress } from "@/db/schema";
 import { Card } from "./card";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 import { upsertUserProgress } from "@/actions/user-progress";
 import { toast } from "sonner";
 
@@ -14,7 +14,7 @@ type Props = {
 
 export const List = ({ courses, activreCourseId }: Props) => {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   const onClick = (id: number) => {
     if (pending) return;
@@ -23,11 +23,11 @@ export const List = ({ courses, activreCourseId }: Props) => {
       return router.push("/learn");
     }
 
-    startTransition(() => {
-      upsertUserProgress(id)
-        .then(() => router.push("/learn"))
-        .catch(() => toast.error("Something went wrong."));
-    });
+    setPending(true);
+    upsertUserProgress(id)
+      .then(() => router.push("/learn"))
+      .catch(() => toast.error("Algo deu errado. Tente de novo."))
+      .finally(() => setPending(false));
   };
 
   return (

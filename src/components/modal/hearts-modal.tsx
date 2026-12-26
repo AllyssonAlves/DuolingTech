@@ -23,7 +23,7 @@ export const HeartsModal = () => {
 
   const onClick = () => {
     close();
-    router.push("/store");
+    router.push("/shop");
   };
 
   if (!isClient) {
@@ -35,13 +35,14 @@ export const HeartsModal = () => {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-5">
-            <Image src="/mascot_bad.svg" alt="Mascot" height={80} width={80} />
+            <Image src="/mascot_bad.svg" alt="Mascote" height={80} width={80} />
           </div>
           <DialogTitle className="text-center text-2xl font-bold">
-            You ran out of hearts!
+            Seus corações acabaram!
           </DialogTitle>
           <DialogDescription className="text-center text-base">
-            Get Pro for unlimited hearts, or purchase them in the store
+            Recupere corações na loja com seus pontos ou assine o Pro para ter
+            corações ilimitados.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -52,7 +53,7 @@ export const HeartsModal = () => {
               size="lg"
               onClick={onClick}
             >
-              Get unlimited hearts
+              Ir para a loja
             </Button>
             <Button
               variant="primaryOutline"
@@ -60,7 +61,7 @@ export const HeartsModal = () => {
               size="lg"
               onClick={close}
             >
-              No thanks
+              Agora não
             </Button>
           </div>
         </DialogFooter>

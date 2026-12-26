@@ -29,13 +29,13 @@ export const Footer = ({ onCheck, status, disabled, lessonId }: Props) => {
         {status === "correct" && (
           <div className="flex items-center text-base font-bold text-green-500 lg:text-2xl">
             <CheckCircle className="mr-4 h-6 w-6 lg:h-10 lg:w-10" />
-            Nicely done!
+            Muito bem!
           </div>
         )}
         {status === "wrong" && (
           <div className="flex items-center text-base font-bold text-rose-500 lg:text-2xl">
             <XCircle className="mr-4 h-6 w-6 lg:h-10 lg:w-10" />
-            Try again.
+            Tente de novo.
           </div>
         )}
         {status === "completed" && (
@@ -44,7 +44,7 @@ export const Footer = ({ onCheck, status, disabled, lessonId }: Props) => {
             size={isMobile ? "sm" : "lg"}
             onClick={() => (window.location.href = `/lesson/${lessonId}`)}
           >
-            Practise again
+            Praticar de novo
           </Button>
         )}
         <Button
@@ -54,10 +54,10 @@ export const Footer = ({ onCheck, status, disabled, lessonId }: Props) => {
           size={isMobile ? "sm" : "lg"}
           variant={status === "wrong" ? "danger" : "secondary"}
         >
-          {status === "none" && "Check"}
-          {status === "correct" && "Next"}
-          {status === "wrong" && "Retry"}
-          {status === "completed" && "Continue"}
+          {status === "none" && "Verificar"}
+          {status === "correct" && "Próxima"}
+          {status === "wrong" && "Tentar de novo"}
+          {status === "completed" && "Continuar"}
         </Button>
       </div>
     </footer>

@@ -9,10 +9,10 @@ export const Quests = ({ points }: { points: number }) => {
     <div className="mb-8 space-y-4 rounded-xl border-2 p-4">
       <div className="space-y-2">
         <div className="flex items-center justify-between space-y-2">
-          <h3 className="text-lg font-bold">Quests</h3>
+          <h3 className="text-lg font-bold">Missões</h3>
           <Link href="/quests">
             <Button size="sm" variant="primaryOutline">
-              View all
+              Ver todas
             </Button>
           </Link>
         </div>
@@ -25,7 +25,7 @@ export const Quests = ({ points }: { points: number }) => {
               key={quest.value}
               className="flex w-full items-center gap-x-3 border-t-2 p-4"
             >
-              <Image src="/points.svg" alt="point" height={60} width={60} />
+              <Image src="/points.svg" alt="" height={60} width={60} />
               <div className="flex w-full flex-col gap-y-2">
                 <p className="text-sm font-bold text-neutral-700">
                   {quest.title}

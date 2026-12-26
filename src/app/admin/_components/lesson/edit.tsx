@@ -11,9 +11,9 @@ export const LessonEdit = () => {
   return (
     <Edit>
       <SimpleForm>
-        <TextInput source="title" validate={[required()]} label="Title" />
+        <TextInput source="title" validate={[required()]} />
         <ReferenceInput source="unitId" reference="units" />
-        <NumberInput source="order" validate={[required()]} label="Order" />
+        <NumberInput source="order" validate={[required()]} />
       </SimpleForm>
     </Edit>
   );

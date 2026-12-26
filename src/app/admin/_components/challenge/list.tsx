@@ -18,11 +18,11 @@ export const ChallengeList = () => {
           choices={[
             {
               id: "SELECT",
-              name: "SELECT",
+              name: "Cartões (respostas curtas)",
             },
             {
               id: "ASSIST",
-              name: "ASSIST",
+              name: "Lista (respostas longas)",
             },
           ]}
         />

@@ -23,11 +23,16 @@ export default function Home() {
         className="relative mb-8 h-[240px]
        w-[240px] lg:mb-0 lg:h-[424px] lg:w-[424px]"
       >
-        <Image src="/hero.svg" alt="Hero" fill loading="eager" />
+        <Image
+          src="/hero.svg"
+          alt="Personagens do curso"
+          fill
+          loading="eager"
+        />
       </div>
       <div className="flex flex-col items-center gap-y-8">
         <h1 className="max-w-[480px] text-center text-xl font-bold text-neutral-600 lg:text-3xl">
-          Learn, practise, and master new languages with {SITE_NAME}.
+          Aprenda, pratique e domine a tecnologia com a {SITE_NAME}.
         </h1>
         <div className="flex w-full max-w-[330px] flex-col items-center gap-y-3">
           <ClerkLoading>
@@ -41,7 +46,7 @@ export default function Home() {
                 signInFallbackRedirectUrl="/learn"
               >
                 <Button size="lg" variant="secondary" className="w-full">
-                  Get Started
+                  Começar agora
                 </Button>
               </SignUpButton>
               <SignInButton
@@ -50,13 +55,13 @@ export default function Home() {
                 signUpFallbackRedirectUrl="/learn"
               >
                 <Button size="lg" variant="primaryOutline" className="w-full">
-                  I already have an account
+                  Já tenho uma conta
                 </Button>
               </SignInButton>
             </Show>
             <Show when="signed-in">
               <Button size="lg" variant="secondary" className="w-full" asChild>
-                <Link href="/learn">Continue Learning</Link>
+                <Link href="/learn">Continuar aprendendo</Link>
               </Button>
             </Show>
           </ClerkLoaded>

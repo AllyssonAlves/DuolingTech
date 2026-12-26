@@ -11,15 +11,11 @@ export const UnitEdit = () => {
   return (
     <Edit>
       <SimpleForm>
-        <NumberInput source="id" validate={[required()]} label="id" />
-        <TextInput source="title" validate={[required()]} label="Title" />
-        <TextInput
-          source="description"
-          validate={[required()]}
-          label="description"
-        />
+        <NumberInput source="id" validate={[required()]} />
+        <TextInput source="title" validate={[required()]} />
+        <TextInput source="description" validate={[required()]} />
         <ReferenceInput source="courseId" reference="courses" />
-        <NumberInput source="order" validate={[required()]} label="Order" />
+        <NumberInput source="order" validate={[required()]} />
       </SimpleForm>
     </Edit>
   );

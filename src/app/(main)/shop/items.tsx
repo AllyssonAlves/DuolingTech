@@ -5,7 +5,7 @@ import { createStripeUrl } from "@/actions/user-subscription";
 import { Button } from "@/components/ui/button";
 import { POINTS_TO_REFILL } from "@/constants";
 import Image from "next/image";
-import { useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -15,37 +15,38 @@ type Props = {
 };
 
 export const Items = ({ hearts, hasActiveSubscription, points }: Props) => {
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   const onRefilHearts = () => {
     if (pending || hearts === 5 || points < POINTS_TO_REFILL) {
       return;
     }
 
-    startTransition(() => {
-      refilHearts().catch((_) => toast.error("Something went wrong"));
-    });
+    setPending(true);
+    refilHearts()
+      .catch(() => toast.error("Algo deu errado. Tente de novo."))
+      .finally(() => setPending(false));
   };
 
   const onUpgrade = () => {
-    startTransition(() => {
-      createStripeUrl()
-        .then((response) => {
-          if (response.data) {
-            window.location.href = response.data;
-          }
-        })
-        .catch((_) => toast.error("Something went wrong"));
-    });
+    setPending(true);
+    createStripeUrl()
+      .then((response) => {
+        if (response.data) {
+          window.location.href = response.data;
+        }
+      })
+      .catch(() => toast.error("Algo deu errado. Tente de novo."))
+      .finally(() => setPending(false));
   };
 
   return (
     <ul className="w-full">
       <div className="flex w-full items-center gap-x-4 border-t-2 p-4">
-        <Image src="/heart.svg" alt="heart" width={60} height={60} />
+        <Image src="/heart.svg" alt="" width={60} height={60} />
         <div className="flex-1">
           <p className="text-base font-bold text-neutral-700 lg:text-xl">
-            Refil hearts
+            Recuperar corações
           </p>
         </div>
         <Button
@@ -53,24 +54,24 @@ export const Items = ({ hearts, hasActiveSubscription, points }: Props) => {
           onClick={onRefilHearts}
         >
           {hearts === 5 ? (
-            "full"
+            "Cheio"
           ) : (
             <div className="flex items-center">
-              <Image src="/points.svg" alt="Points" height={20} width={20} />
+              <Image src="/points.svg" alt="Pontos" height={20} width={20} />
               <p>{POINTS_TO_REFILL}</p>
             </div>
           )}
         </Button>
       </div>
       <div className="flex w-full items-center gap-x-4 border-t-2 p-4 pt-8">
-        <Image src="/unlimited.svg" alt="unlimited" height={60} width={60} />
+        <Image src="/unlimited.svg" alt="" height={60} width={60} />
         <div className="flex-1">
           <p className="text-base font-bold text-neutral-700 lg:text-xl">
-            Unlimited Hearts
+            Corações ilimitados
           </p>
         </div>
         <Button disabled={pending} onClick={onUpgrade}>
-          {hasActiveSubscription ? "settings" : "Upgrade"}
+          {hasActiveSubscription ? "Gerenciar" : "Assinar"}
         </Button>
       </div>
     </ul>

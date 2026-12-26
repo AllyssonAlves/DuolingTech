@@ -9,14 +9,14 @@ export const QuestionBubble = ({ question }: Props) => {
     <div className="my-6 flex items-center gap-x-4">
       <Image
         src="/mascot.svg"
-        alt="Mascot"
+        alt="Mascote"
         height={80}
         width={80}
         className="hidden lg:block"
       />
       <Image
         src="/mascot.svg"
-        alt="Mascot"
+        alt="Mascote"
         height={40}
         width={40}
         className="block lg:hidden"

@@ -12,8 +12,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} | Quests`,
-  description: "Complete quests by earning points.",
+  title: `${SITE_NAME} | Missões`,
+  description: "Ganhe pontos para completar missões.",
 };
 
 const QuestsPage = async () => {
@@ -44,12 +44,12 @@ const QuestsPage = async () => {
       </StickyWrapper>
       <FeedWrapper>
         <div className="flex w-full flex-col items-center">
-          <Image src="/quests.svg" alt="quests" height={90} width={90} />
+          <Image src="/quests.svg" alt="Missões" height={90} width={90} />
           <h1 className="my-6 text-center text-2xl font-bold text-neutral-800">
-            Quests
+            Missões
           </h1>
           <p className="mb-6 text-center text-lg text-muted-foreground">
-            Complete quest by earning points.
+            Ganhe pontos para completar missões.
           </p>
           {quests.map((quest) => {
             const progress = (userProgress.points / quest.value) * 100;
@@ -58,7 +58,7 @@ const QuestsPage = async () => {
                 key={quest.value}
                 className="flex w-full items-center gap-x-4 border-t-2 p-4"
               >
-                <Image src="/points.svg" alt="point" height={60} width={60} />
+                <Image src="/points.svg" alt="" height={60} width={60} />
                 <div className="flex w-full flex-col gap-y-2">
                   <p className="text-xl font-bold text-neutral-700">
                     {quest.title}

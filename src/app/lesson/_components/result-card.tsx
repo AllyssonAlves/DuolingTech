@@ -24,7 +24,7 @@ export const ResultCard = ({ value, variant }: Props) => {
           variant === "points" && "bg-orange-400",
         )}
       >
-        {variant === "hearts" ? "Hearts Left" : "Total XP"}
+        {variant === "hearts" ? "Corações" : "Total de XP"}
       </div>
       <div
         className={cn(
@@ -35,7 +35,7 @@ export const ResultCard = ({ value, variant }: Props) => {
       >
         <Image
           src={imageSrc}
-          alt={variant}
+          alt=""
           height={30}
           width={30}
           className="mr-1.5"

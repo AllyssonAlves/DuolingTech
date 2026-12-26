@@ -12,23 +12,23 @@ export const ChallengeCreate = () => {
   return (
     <Create>
       <SimpleForm>
-        <TextInput source="question" validate={[required()]} label="Question" />
+        <TextInput source="question" validate={[required()]} />
         <SelectInput
           source="type"
           choices={[
             {
               id: "SELECT",
-              name: "SELECT",
+              name: "Cartões (respostas curtas)",
             },
             {
               id: "ASSIST",
-              name: "ASSIST",
+              name: "Lista (respostas longas)",
             },
           ]}
           validate={[required()]}
         />
         <ReferenceInput source="lessonId" reference="lessons" />
-        <NumberInput source="order" validate={[required()]} label="Order" />
+        <NumberInput source="order" validate={[required()]} />
       </SimpleForm>
     </Create>
   );

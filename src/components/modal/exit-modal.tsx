@@ -30,13 +30,13 @@ export const ExitModal = () => {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-5">
-            <Image src="/mascot_sad.svg" alt="Mascot" height={80} width={80} />
+            <Image src="/mascot_sad.svg" alt="Mascote" height={80} width={80} />
           </div>
           <DialogTitle className="text-center text-2xl font-bold">
-            Wait don&apos;t go!
+            Espere, não vá embora!
           </DialogTitle>
           <DialogDescription className="text-center text-base">
-            Your&apos;re about to leave the lesson, Are your sure
+            Você está prestes a sair da lição. Tem certeza?
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -47,7 +47,7 @@ export const ExitModal = () => {
               size="lg"
               onClick={close}
             >
-              Keep learning
+              Continuar aprendendo
             </Button>
             <Button
               variant="dangerOutline"
@@ -58,7 +58,7 @@ export const ExitModal = () => {
                 router.push("/learn");
               }}
             >
-              End Session
+              Sair da lição
             </Button>
           </div>
         </DialogFooter>

@@ -26,7 +26,7 @@ export const Header = ({
       <div className="flex items-center font-bold text-rose-500">
         <Image
           src="/heart.svg"
-          alt="hearts"
+          alt="Corações"
           height={28}
           width={28}
           className="mr-2"

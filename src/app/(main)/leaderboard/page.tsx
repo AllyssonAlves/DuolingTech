@@ -16,8 +16,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} | Leaderboard`,
-  description: "See where you stand among other learners in the community.",
+  title: `${SITE_NAME} | Ranking`,
+  description: "Veja sua posição entre os outros alunos.",
 };
 
 const LeaderBoardPage = async () => {
@@ -51,17 +51,12 @@ const LeaderBoardPage = async () => {
       </StickyWrapper>
       <FeedWrapper>
         <div className="flex w-full flex-col items-center">
-          <Image
-            src="/leaderboard.svg"
-            alt="leaderboard"
-            height={90}
-            width={90}
-          />
+          <Image src="/leaderboard.svg" alt="Ranking" height={90} width={90} />
           <h1 className="my-6 text-center text-2xl font-bold text-neutral-800">
-            Leaderboard
+            Ranking
           </h1>
           <p className="mb-6 text-center text-lg text-muted-foreground">
-            See where you stand among other learners in the community.
+            Veja sua posição entre os outros alunos.
           </p>
           <Separator className="mb-4 h-0.5 rounded-full" />
           {leaderboard.map((userProgress, index) => (

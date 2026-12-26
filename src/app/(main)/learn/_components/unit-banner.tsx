@@ -21,7 +21,7 @@ export const UnitBanner = ({ title, description }: Props) => {
           className="hidden border-2 border-b-4 active:border-b-2 xl:flex"
         >
           <NotebookText className="mr-2" />
-          Continue
+          Continuar
         </Button>
       </Link>
     </div>

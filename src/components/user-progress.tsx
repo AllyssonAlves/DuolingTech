@@ -35,7 +35,7 @@ export const UserProgress = ({
         <Button variant="ghost" className="text-orange-500">
           <Image
             src="/points.svg"
-            alt="Points"
+            alt="Pontos"
             width={28}
             height={28}
             className="mr-2"
@@ -47,7 +47,7 @@ export const UserProgress = ({
         <Button variant="ghost" className="text-rose-500">
           <Image
             src="/heart.svg"
-            alt="Hearts"
+            alt="Corações"
             width={22}
             height={22}
             className="mr-2"

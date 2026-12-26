@@ -37,7 +37,7 @@ export const createStripeUrl = async () => {
           currency: "USD",
           product_data: {
             name: `${SITE_NAME} Pro`,
-            description: "Unlimited Hearts",
+            description: "Corações ilimitados",
           },
           unit_amount: 2000, //$20.00 USD
           recurring: {

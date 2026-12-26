@@ -30,14 +30,14 @@ export const PracticeModal = () => {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-5">
-            <Image src="/heart.svg" alt="heart" height={100} width={100} />
+            <Image src="/heart.svg" alt="" height={100} width={100} />
           </div>
           <DialogTitle className="text-center text-2xl font-bold">
-            Practice lesson
+            Lição de prática
           </DialogTitle>
           <DialogDescription className="text-center text-base">
-            use practice lesson to regain hearts and points. you can&apos;t lose
-            hearts or points in practice lesson
+            Refaça a lição para recuperar corações e ganhar pontos. Aqui você
+            não perde corações nem pontos.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -48,7 +48,7 @@ export const PracticeModal = () => {
               size="lg"
               onClick={close}
             >
-              I understand
+              Entendi
             </Button>
           </div>
         </DialogFooter>

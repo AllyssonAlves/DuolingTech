@@ -6,7 +6,7 @@ import {
   lessons,
   userSubscription,
 } from "@/db/schema";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Header } from "./header";
 import { QuestionBubble } from "./question-bubble";
 import { Challenge } from "./challenge";
@@ -56,13 +56,14 @@ export const Quiz = ({
 
   const router = useRouter();
 
-  const [correctAudio, _c, correctControl] = useAudio({ src: "correct.wav" });
+  const [correctAudio, _c, correctControl] = useAudio({ src: "/correct.wav" });
   const [incorrectAudio, _i, incorrectControl] = useAudio({
-    src: "incorrect.wav",
+    src: "/incorrect.wav",
   });
   const [finishAudio] = useAudio({ src: "/finish.mp3", autoPlay: true });
 
-  const [isPending, startTransition] = useTransition();
+  // Tracks only the answer request, so a slow page refresh never locks the button
+  const [isPending, setIsPending] = useState(false);
   const [lessonId] = useState(initialLessonId);
   const [hearts, setHearts] = useState(initialHearts);
   const [percentage, setPercentage] = useState(() => {
@@ -93,7 +94,7 @@ export const Quiz = ({
   };
 
   const onContinue = () => {
-    if (!selectedOption) return;
+    if (!selectedOption || isPending) return;
 
     if (status === "wrong") {
       setStatus("none");
@@ -112,44 +113,44 @@ export const Quiz = ({
 
     if (!correctOption) return;
 
+    setIsPending(true);
+
     if (correctOption.id === selectedOption) {
-      startTransition(() => {
-        upsertChallengeProgress(challenge.id)
-          .then((response) => {
-            if (response?.error === "hearts") {
-              openHeartsModal();
-              return;
-            }
+      upsertChallengeProgress(challenge.id)
+        .then((response) => {
+          if (response?.error === "hearts") {
+            openHeartsModal();
+            return;
+          }
 
-            correctControl.play();
-            setStatus("correct");
-            setPercentage((prev) => prev + 100 / challenges.length);
+          correctControl.play();
+          setStatus("correct");
+          setPercentage((prev) => prev + 100 / challenges.length);
 
-            // This is a practise
-            if (initialPercentage === 100) {
-              setHearts((prev) => Math.min(prev + 1, 5));
-            }
-          })
-          .catch(() => toast.error("Something went wrong. Please try again"));
-      });
+          // This is a practise
+          if (initialPercentage === 100) {
+            setHearts((prev) => Math.min(prev + 1, 5));
+          }
+        })
+        .catch(() => toast.error("Algo deu errado. Tente de novo."))
+        .finally(() => setIsPending(false));
     } else {
-      startTransition(() => {
-        reduceHearts(challenge.id)
-          .then((response) => {
-            if (response?.error === "hearts") {
-              openHeartsModal();
-              return;
-            }
+      reduceHearts(challenge.id)
+        .then((response) => {
+          if (response?.error === "hearts") {
+            openHeartsModal();
+            return;
+          }
 
-            incorrectControl.play();
-            setStatus("wrong");
+          incorrectControl.play();
+          setStatus("wrong");
 
-            if (!response?.error) {
-              setHearts((prev) => Math.max(prev - 1, 0));
-            }
-          })
-          .catch(() => toast.error("Something went wrong. Please try again"));
-      });
+          if (!response?.error) {
+            setHearts((prev) => Math.max(prev - 1, 0));
+          }
+        })
+        .catch(() => toast.error("Algo deu errado. Tente de novo."))
+        .finally(() => setIsPending(false));
     }
   };
 
@@ -172,20 +173,20 @@ export const Quiz = ({
         >
           <Image
             src="/finish.svg"
-            alt="finish"
+            alt=""
             height={100}
             width={100}
             className="hidden lg:block"
           />
           <Image
             src="/finish.svg"
-            alt="finish"
+            alt=""
             height={50}
             width={50}
             className="block lg:hidden"
           />
           <h1 className="text-xl font-bold text-neutral-700 lg:text-3xl">
-            Great Job! <br /> You&apos;ve completed the lesson.
+            Parabéns! <br /> Você concluiu a lição.
           </h1>
           <div className="flex w-full items-center gap-x-4">
             <ResultCard variant="points" value={challenges.length * 10} />
@@ -203,7 +204,7 @@ export const Quiz = ({
 
   const title =
     challenge.type === "ASSIST"
-      ? "Select the correct meaning"
+      ? "Escolha a resposta correta"
       : challenge.question;
 
   return (
