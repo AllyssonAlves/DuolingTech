@@ -1,11 +1,12 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   ClerkLoaded,
   ClerkLoading,
-  SignedIn,
-  SignedOut,
   SignInButton,
   UserButton,
+  Show,
 } from "@clerk/nextjs";
 import { Loader } from "lucide-react";
 import Image from "next/image";
@@ -27,20 +28,20 @@ export const Header = () => {
           <Loader className="h-5 w-5 text-muted-foreground animate-spin" />
         </ClerkLoading>
         <ClerkLoaded>
-          <SignedIn>
-            <UserButton afterSignOutUrl="/" />
-          </SignedIn>
-          <SignedOut>
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+          <Show when="signed-out">
             <SignInButton
               mode="modal"
-              afterSignInUrl="/learn"
-              afterSignUpUrl="/learn"
+              fallbackRedirectUrl="/learn"
+              signUpFallbackRedirectUrl="/learn"
             >
               <Button size="lg" variant="ghost">
                 Login
               </Button>
             </SignInButton>
-          </SignedOut>
+          </Show>
         </ClerkLoaded>
       </div>
     </header>

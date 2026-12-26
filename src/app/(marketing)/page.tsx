@@ -1,11 +1,12 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   ClerkLoaded,
   ClerkLoading,
-  SignedOut,
-  SignedIn,
   SignUpButton,
   SignInButton,
+  Show,
 } from "@clerk/nextjs";
 import { Loader } from "lucide-react";
 import Image from "next/image";
@@ -32,11 +33,11 @@ export default function Home() {
             <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
           </ClerkLoading>
           <ClerkLoaded>
-            <SignedOut>
+            <Show when="signed-out">
               <SignUpButton
                 mode="modal"
-                afterSignInUrl="/learn"
-                afterSignUpUrl="/learn"
+                fallbackRedirectUrl="/learn"
+                signInFallbackRedirectUrl="/learn"
               >
                 <Button size="lg" variant="secondary" className="w-full">
                   Get Started
@@ -44,19 +45,19 @@ export default function Home() {
               </SignUpButton>
               <SignInButton
                 mode="modal"
-                afterSignInUrl="/learn"
-                afterSignUpUrl="/learn"
+                fallbackRedirectUrl="/learn"
+                signUpFallbackRedirectUrl="/learn"
               >
                 <Button size="lg" variant="primaryOutline" className="w-full">
                   I already have an account
                 </Button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <Button size="lg" variant="secondary" className="w-full" asChild>
                 <Link href="/learn">Continue Learning</Link>
               </Button>
-            </SignedIn>
+            </Show>
           </ClerkLoaded>
         </div>
       </div>

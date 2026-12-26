@@ -1,8 +1,7 @@
 import { getIsAdmin } from "@/db/queries";
-import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 
-const App = dynamic(() => import("./app"), { ssr: false });
+import { AdminClient } from "./client";
 
 const AdminPage = async () => {
   const isAdmin = await getIsAdmin();
@@ -11,7 +10,7 @@ const AdminPage = async () => {
     redirect("/");
   }
 
-  return <App />;
+  return <AdminClient />;
 };
 
 export default AdminPage;

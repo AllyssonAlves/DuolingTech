@@ -5,12 +5,18 @@ import { redirect } from "next/navigation";
 import { Quiz } from "../_components/quiz";
 
 type Props = {
-  params: {
-    lessonId: number;
-  };
+  params: Promise<{
+    lessonId: string;
+  }>;
 };
 
-const LessonIdPage = async ({ params: { lessonId } }: Props) => {
+const LessonIdPage = async ({ params }: Props) => {
+  const lessonId = Number((await params).lessonId);
+
+  if (!Number.isInteger(lessonId)) {
+    redirect("/learn");
+  }
+
   const lessonData = getLesson(lessonId);
   const userProgressData = getUserProgress();
   const useSubscriptionData = getUserSubscription();
