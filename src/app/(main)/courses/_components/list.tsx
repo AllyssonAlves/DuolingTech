@@ -24,7 +24,9 @@ export const List = ({ courses, activreCourseId }: Props) => {
     }
 
     startTransition(() => {
-      upsertUserProgress(id).catch((_) => toast.error("Something went wrong."));
+      upsertUserProgress(id)
+        .then(() => router.push("/learn"))
+        .catch(() => toast.error("Something went wrong."));
     });
   };
 
