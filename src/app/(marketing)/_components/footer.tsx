@@ -1,9 +1,9 @@
 import Image from "next/image";
 
 const topics = [
-  { label: "Computador", iconSrc: "/informatica/monitor.svg" },
-  { label: "Sistema", iconSrc: "/informatica/sistema.svg" },
-  { label: "Arquivos", iconSrc: "/informatica/pasta.svg" },
+  { label: "Windows", iconSrc: "/informatica/sistema.svg" },
+  { label: "LibreOffice", iconSrc: "/informatica/planilha.svg" },
+  { label: "Google", iconSrc: "/informatica/nuvem.svg" },
   { label: "Internet", iconSrc: "/informatica/internet.svg" },
   { label: "Segurança", iconSrc: "/informatica/seguranca.svg" },
 ];

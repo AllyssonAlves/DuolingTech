@@ -12,6 +12,7 @@
     "db:seed": "tsx ./src/scripts/seed.ts",
     "db:reset": "tsx ./src/scripts/reset.ts",
     "db:informatica": "tsx ./src/scripts/informatica.ts",
+    "db:informatica:atualizar": "tsx ./src/scripts/informatica.ts --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
@@ -13,22 +13,54 @@ const sql = postgres(process.env.DATABASE_URL!, {
 });
 const db = drizzle(sql, { schema });
 
-// Adds the course without touching anything else. Safe to run again.
+// Without options: adds the course if it is missing.
+// With --atualizar: replaces its units and questions, unless a student has
+// already answered something, because that would erase their progress.
+const update = process.argv.includes("--atualizar");
+
 const main = async () => {
   const existing = await db.query.courses.findFirst({
     where: eq(schema.courses.title, course.title),
   });
 
-  if (existing) {
+  if (existing && !update) {
     console.log(`O curso "${course.title}" já existe. Nada foi alterado.`);
+    console.log("Para trocar o conteúdo: npm run db:informatica:atualizar");
     return;
   }
 
   await db.transaction(async (tx) => {
-    const [{ id: courseId }] = await tx
-      .insert(schema.courses)
-      .values(course)
-      .returning();
+    let courseId = existing?.id;
+
+    if (courseId) {
+      const [{ answers }] = await tx
+        .select({ answers: count() })
+        .from(schema.challengeProgress)
+        .innerJoin(
+          schema.challenges,
+          eq(schema.challenges.id, schema.challengeProgress.challengeId),
+        )
+        .innerJoin(
+          schema.lessons,
+          eq(schema.lessons.id, schema.challenges.lessonId),
+        )
+        .innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId))
+        .where(eq(schema.units.courseId, courseId));
+
+      if (answers > 0) {
+        throw new Error(
+          `Atualização cancelada: já existem ${answers} respostas de alunos neste curso. Nada foi alterado.`,
+        );
+      }
+
+      await tx.delete(schema.units).where(eq(schema.units.courseId, courseId));
+    } else {
+      const [created] = await tx
+        .insert(schema.courses)
+        .values(course)
+        .returning();
+      courseId = created.id;
+    }
 
     let position = 0;
 
@@ -73,12 +105,14 @@ const main = async () => {
     }
   });
 
-  console.log(`Curso "${course.title}" criado com sucesso.`);
+  console.log(
+    `Curso "${course.title}" ${existing ? "atualizado" : "criado"} com sucesso.`,
+  );
 };
 
 main()
   .catch((error) => {
-    console.error(error);
+    console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
   .finally(() => sql.end());
