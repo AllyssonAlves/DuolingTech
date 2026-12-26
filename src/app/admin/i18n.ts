@@ -19,6 +19,21 @@ const merge = (base: Messages, override: Messages): Messages => {
 };
 
 const resources = {
+  students: {
+    name: "Aluno |||| Alunos",
+    fields: {
+      name: "Nome",
+      email: "E-mail",
+      course: "Curso",
+      percentage: "Progresso",
+      points: "Pontos",
+      hearts: "Corações",
+      createdAt: "Cadastro",
+      lastSignInAt: "Último login",
+      isAdmin: "Perfil",
+      units: "Progresso por unidade",
+    },
+  },
   courses: {
     name: "Curso |||| Cursos",
     fields: { title: "Título", imageSrc: "Imagem" },
@@ -57,12 +72,20 @@ const resources = {
   },
 };
 
+const ra = {
+  action: { edit: "Editar", delete: "Excluir" },
+  page: {
+    edit: "%{name}: %{recordRepresentation}",
+    show: "%{name}: %{recordRepresentation}",
+  },
+};
+
 const messages = merge(
   merge(
     englishMessages as unknown as Messages,
     portugueseMessages as unknown as Messages,
   ),
-  { resources },
+  { resources, ra },
 );
 
 export const i18nProvider = polyglotI18nProvider(

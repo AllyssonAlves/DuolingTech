@@ -1,0 +1,109 @@
+import {
+  DateField,
+  EditButton,
+  FunctionField,
+  NumberField,
+  Show,
+  SimpleShowLayout,
+  TextField,
+  TopToolbar,
+} from "react-admin";
+
+import { DeleteStudentButton } from "./delete-button";
+import { ProgressBar } from "./progress-bar";
+import { ResetStudentButton } from "./reset-button";
+
+type LessonProgress = {
+  id: number;
+  title: string;
+  done: number;
+  total: number;
+};
+
+type UnitProgress = {
+  id: number;
+  title: string;
+  description: string;
+  percentage: number;
+  lessons: LessonProgress[];
+};
+
+const lessonStatus = ({ done, total }: LessonProgress) => {
+  if (total > 0 && done === total) return "✅ Concluída";
+  if (done > 0) return `⏳ ${done} de ${total} perguntas`;
+  return "Não iniciada";
+};
+
+const Units = ({ units }: { units: UnitProgress[] }) => (
+  <div style={{ display: "grid", gap: 8, width: "100%" }}>
+    {units.map((unit) => (
+      <details
+        key={unit.id}
+        style={{
+          border: "1px solid rgba(128, 128, 128, 0.35)",
+          borderRadius: 8,
+          padding: "10px 14px",
+        }}
+      >
+        <summary style={{ cursor: "pointer" }}>
+          <strong>{unit.title}</strong>{" "}
+          <span style={{ opacity: 0.7 }}>({unit.description})</span>
+          <ProgressBar value={unit.percentage} />
+        </summary>
+        <ul style={{ margin: "10px 0 0", paddingLeft: 20 }}>
+          {unit.lessons.map((lesson) => (
+            <li key={lesson.id} style={{ marginBottom: 4 }}>
+              {lesson.title}: {lessonStatus(lesson)}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+);
+
+const Actions = () => (
+  <TopToolbar>
+    <EditButton />
+    <ResetStudentButton />
+    <DeleteStudentButton />
+  </TopToolbar>
+);
+
+export const StudentShow = () => {
+  return (
+    <Show actions={<Actions />}>
+      <SimpleShowLayout>
+        <TextField source="name" />
+        <TextField source="email" emptyText="Conta excluída" />
+        <DateField source="createdAt" showTime locales="pt-BR" emptyText="—" />
+        <DateField
+          source="lastSignInAt"
+          showTime
+          locales="pt-BR"
+          emptyText="Nunca"
+        />
+        <TextField source="course" emptyText="Ainda não escolheu" />
+        <NumberField source="points" emptyText="—" />
+        <NumberField source="hearts" emptyText="—" />
+        <FunctionField
+          source="percentage"
+          render={(record) =>
+            record.enrolled ? (
+              <>
+                <ProgressBar value={record.percentage} />
+                {record.done} de {record.total} perguntas concluídas
+              </>
+            ) : (
+              "O aluno ainda não escolheu um curso"
+            )
+          }
+        />
+        <FunctionField
+          source="units"
+          render={(record) => <Units units={record.units ?? []} />}
+        />
+      </SimpleShowLayout>
+    </Show>
+  );
+};

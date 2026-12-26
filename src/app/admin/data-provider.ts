@@ -1,0 +1,61 @@
+import simpleRestProvider from "ra-data-simple-rest";
+import { DataProvider, fetchUtils, RaRecord } from "react-admin";
+
+const API = "/api";
+const base = simpleRestProvider(API);
+
+const compare = (a: unknown, b: unknown) => {
+  if (a === b) return 0;
+  if (a === null || a === undefined) return 1;
+  if (b === null || b === undefined) return -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), "pt-BR", { numeric: true });
+};
+
+// "Informática" is found by typing "informatica"
+const normalize = (value: unknown) =>
+  String(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+const matches = (record: RaRecord, filter: Record<string, unknown>) =>
+  Object.entries(filter).every(([key, wanted]) => {
+    if (wanted === undefined || wanted === null || wanted === "") return true;
+    if (key === "q") {
+      return Object.values(record).some(
+        (value) =>
+          typeof value !== "object" &&
+          normalize(value).includes(normalize(wanted)),
+      );
+    }
+    return Array.isArray(wanted)
+      ? wanted.includes(record[key])
+      : record[key] === wanted;
+  });
+
+// The API returns whole lists, so search, sorting and pages happen here
+export const dataProvider: DataProvider = {
+  ...base,
+  getList: async (resource, { pagination, sort, filter }) => {
+    const { json } = await fetchUtils.fetchJson(`${API}/${resource}`);
+    const records = (json as RaRecord[]).filter((r) => matches(r, filter));
+
+    if (sort) {
+      const direction = sort.order === "DESC" ? -1 : 1;
+      records.sort((a, b) => direction * compare(a[sort.field], b[sort.field]));
+    }
+
+    const { page, perPage } = pagination ?? { page: 1, perPage: 25 };
+
+    return {
+      data: records.slice((page - 1) * perPage, page * perPage) as never[],
+      total: records.length,
+    };
+  },
+};
+
+export const resetStudent = (id: RaRecord["id"]) =>
+  fetchUtils.fetchJson(`${API}/students/${encodeURIComponent(id)}/reset`, {
+    method: "POST",
+  });

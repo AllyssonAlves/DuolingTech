@@ -1,9 +1,13 @@
 "use client";
 
 import { Admin, Resource } from "react-admin";
-import simpleRestProvider from "ra-data-simple-rest";
 
+import { dataProvider } from "./data-provider";
 import { i18nProvider } from "./i18n";
+
+import { StudentList } from "./_components/student/list";
+import { StudentShow } from "./_components/student/show";
+import { StudentEdit } from "./_components/student/edit";
 
 import { CourseList } from "./_components/course/list";
 import { CourseCreate } from "./_components/course/create";
@@ -25,11 +29,16 @@ import { ChallengeOptionList } from "./_components/challengeOption/list";
 import { ChallengeOptionCreate } from "./_components/challengeOption/create";
 import { ChallengeOptionEdit } from "./_components/challengeOption/edit";
 
-const dataProvider = simpleRestProvider("/api");
-
 const App = () => {
   return (
     <Admin dataProvider={dataProvider} i18nProvider={i18nProvider}>
+      <Resource
+        name="students"
+        recordRepresentation="name"
+        list={StudentList}
+        show={StudentShow}
+        edit={StudentEdit}
+      />
       <Resource
         name="courses"
         recordRepresentation="title"
