@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/constants";
 import { FeedWrapper } from "@/components/feed-wrapper";
 import { Promo } from "@/components/promo";
 import { Quests } from "@/components/quests";
@@ -15,7 +16,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Lingo | Leaderboard",
+  title: `${SITE_NAME} | Leaderboard`,
   description: "See where you stand among other learners in the community.",
 };
 

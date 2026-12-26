@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/constants";
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Nunito } from "next/font/google";
@@ -10,9 +11,9 @@ import { PracticeModal } from "@/components/modal/practice-modal";
 const font = Nunito({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Lingo",
+  title: SITE_NAME,
   description:
-    "Learning a language on Duolingo is completely free, but you can remove ads and support free education with Super. First 2 weeks on us! Learn more ...",
+    "Learn a new language with short, interactive lessons.",
   icons: {
     icon: "/favicon.ico",
   },

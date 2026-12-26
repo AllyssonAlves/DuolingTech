@@ -1,3 +1,6 @@
+// Site name shown on every page
+export const SITE_NAME = "DuolingoTech";
+
 export const POINTS_TO_REFILL = 10;
 
 export const quests = [

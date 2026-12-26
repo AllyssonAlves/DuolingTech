@@ -1,5 +1,6 @@
 "use server";
 
+import { SITE_NAME } from "@/constants";
 import { getUserSubscription } from "@/db/queries";
 import { stripe } from "@/lib/stripe";
 import { absoluteUrl } from "@/lib/utils";
@@ -35,7 +36,7 @@ export const createStripeUrl = async () => {
         price_data: {
           currency: "USD",
           product_data: {
-            name: "DuoLingo Pro",
+            name: `${SITE_NAME} Pro`,
             description: "Unlimited Hearts",
           },
           unit_amount: 2000, //$20.00 USD

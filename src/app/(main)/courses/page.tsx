@@ -1,11 +1,12 @@
+import { SITE_NAME } from "@/constants";
 import { getCourses, getUserProgress } from "@/db/queries";
 import { List } from "./_components/list";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Lingo | Courses",
+  title: `${SITE_NAME} | Courses`,
   description:
-    "Learn a new language with Lingo. Choose from a variety of languages and start learning today.",
+    `Learn a new language with ${SITE_NAME}. Choose from a variety of languages and start learning today.`,
 };
 
 const CoursesPage = async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/constants";
 import { Button } from "@/components/ui/button";
 import {
   ClerkLoaded,
@@ -21,7 +22,7 @@ export const Header = () => {
         <div className="pt-8 pl-4 pb-7 flex items-center gap-x-3">
           <Image src="/mascot.svg" alt="Mascot" height={40} width={40} />
           <h1 className="text-2xl text-green-600 tracking-wide font-extrabold">
-            DuoLingo
+            {SITE_NAME}
           </h1>
         </div>
         <ClerkLoading>

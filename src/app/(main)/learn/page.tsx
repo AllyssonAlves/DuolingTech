@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/constants";
 import { redirect } from "next/navigation";
 
 import { FeedWrapper } from "@/components/feed-wrapper";
@@ -17,9 +18,9 @@ import { Quests } from "@/components/quests";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Lingo | Learn",
+  title: `${SITE_NAME} | Learn`,
   description:
-    "Learn a new language with Lingo. Choose from a variety of languages and start learning today.",
+    `Learn a new language with ${SITE_NAME}. Choose from a variety of languages and start learning today.`,
 };
 
 const LearnPage = async () => {

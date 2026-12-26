@@ -5,14 +5,14 @@ import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { UserProgress } from "@/components/user-progress";
-import { quests } from "@/constants";
+import { quests, SITE_NAME } from "@/constants";
 import { getUserProgress, getUserSubscription } from "@/db/queries";
 import { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Lingo | Quests",
+  title: `${SITE_NAME} | Quests`,
   description: "Complete quests by earning points.",
 };
 

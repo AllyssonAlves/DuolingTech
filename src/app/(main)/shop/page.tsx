@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/constants";
 import { FeedWrapper } from "@/components/feed-wrapper";
 import { StickyWrapper } from "@/components/sticky-wrapper";
 import { UserProgress } from "@/components/user-progress";
@@ -11,7 +12,7 @@ import { Quests } from "@/components/quests";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Lingo | Shop",
+  title: `${SITE_NAME} | Shop`,
   description: "Spend your points on cool stuff.",
 };
 
