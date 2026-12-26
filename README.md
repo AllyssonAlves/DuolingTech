@@ -90,9 +90,9 @@ NEXT_PUBLIC_APP_URL=your_app_url (optional for custom frontend URL)
 - Follow Clerk's documentation to create a project and obtain your keys (https://clerk.com/docs/quickstarts/setup-clerk).
 - Replace the placeholder values in .env with your actual keys.
 
-5. Configure Neon and Postgres
+5. Configure Supabase (Postgres)
 
-- Refer to Neon's documentation (https://neon.tech/) for setting up a serverless Postgres instance using Neon.
+- Create a project on Supabase (https://supabase.com/), click **Connect** and copy the **Transaction pooler** string (port 6543).
 - Update the DATABASE_URL environment variable with your Postgres connection string.
 
 6. Stripe Integration

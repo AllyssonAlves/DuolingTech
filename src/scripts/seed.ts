@@ -1,10 +1,14 @@
 import "dotenv/config";
-import { drizzle } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 
 import * as schema from "../db/schema";
 
-const sql = neon(process.env.DATABASE_URL!);
+const sql = postgres(process.env.DATABASE_URL!, {
+  prepare: false,
+  ssl: "prefer",
+  max: 1,
+});
 // @ts-ignore
 const db = drizzle(sql, { schema });
 
@@ -210,4 +214,4 @@ const main = async () => {
   }
 };
 
-main();
+main().finally(() => sql.end());
