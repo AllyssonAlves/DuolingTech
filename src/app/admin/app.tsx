@@ -6,6 +6,7 @@ import { dataProvider } from "./data-provider";
 import { i18nProvider } from "./i18n";
 
 import { StudentList } from "./_components/student/list";
+import { StudentCreate } from "./_components/student/create";
 import { StudentShow } from "./_components/student/show";
 import { StudentEdit } from "./_components/student/edit";
 
@@ -38,6 +39,7 @@ const App = () => {
         list={StudentList}
         show={StudentShow}
         edit={StudentEdit}
+        create={StudentCreate}
       />
       <Resource
         name="courses"

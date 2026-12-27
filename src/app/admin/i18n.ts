@@ -24,6 +24,8 @@ const resources = {
     fields: {
       name: "Nome",
       email: "E-mail",
+      className: "Turma",
+      status: "Acesso",
       course: "Curso",
       percentage: "Progresso",
       points: "Pontos",

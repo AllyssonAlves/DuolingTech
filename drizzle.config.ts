@@ -12,6 +12,7 @@ export default {
   // Only manage this app's tables; leave any others in the database alone
   tablesFilter: [
     "admin",
+    "students",
     "courses",
     "units",
     "lessons",

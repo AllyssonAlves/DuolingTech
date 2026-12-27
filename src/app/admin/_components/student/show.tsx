@@ -10,8 +10,10 @@ import {
 } from "react-admin";
 
 import { DeleteStudentButton } from "./delete-button";
+import { PasswordButton } from "./password-button";
 import { ProgressBar } from "./progress-bar";
 import { ResetStudentButton } from "./reset-button";
+import { statusLabel } from "./status";
 
 type LessonProgress = {
   id: number;
@@ -65,6 +67,7 @@ const Units = ({ units }: { units: UnitProgress[] }) => (
 const Actions = () => (
   <TopToolbar>
     <EditButton />
+    <PasswordButton />
     <ResetStudentButton />
     <DeleteStudentButton />
   </TopToolbar>
@@ -75,7 +78,12 @@ export const StudentShow = () => {
     <Show actions={<Actions />}>
       <SimpleShowLayout>
         <TextField source="name" />
-        <TextField source="email" emptyText="Conta excluída" />
+        <TextField source="email" />
+        <TextField source="className" emptyText="—" />
+        <FunctionField
+          source="status"
+          render={(record) => statusLabel(record.status)}
+        />
         <DateField source="createdAt" showTime locales="pt-BR" emptyText="—" />
         <DateField
           source="lastSignInAt"

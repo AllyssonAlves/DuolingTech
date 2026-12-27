@@ -14,6 +14,23 @@ export const admin = pgTable("admin", {
   userId: text("user_id").notNull(),
 });
 
+// One row per person allowed in. The password itself lives in Supabase Auth
+export const students = pgTable("students", {
+  userId: text("user_id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  className: text("class_name"),
+  blocked: boolean("blocked").notNull().default(false),
+  mustChangePassword: boolean("must_change_password").notNull().default(true),
+  // Sessions opened before this moment no longer count
+  sessionsValidFrom: timestamp("sessions_valid_from", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const courses = pgTable("courses", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),

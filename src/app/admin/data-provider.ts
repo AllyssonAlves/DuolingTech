@@ -55,7 +55,28 @@ export const dataProvider: DataProvider = {
   },
 };
 
-export const resetStudent = (id: RaRecord["id"]) =>
-  fetchUtils.fetchJson(`${API}/students/${encodeURIComponent(id)}/reset`, {
+const post = (path: string, body?: unknown) =>
+  fetchUtils.fetchJson(`${API}/students${path}`, {
     method: "POST",
+    body: body ? JSON.stringify(body) : undefined,
   });
+
+const studentPath = (id: RaRecord["id"]) => `/${encodeURIComponent(id)}`;
+
+export const resetProgress = (id: RaRecord["id"]) =>
+  post(`${studentPath(id)}/reset`);
+
+export const resetPassword = async (id: RaRecord["id"]): Promise<string> =>
+  (await post(`${studentPath(id)}/password`)).json.password;
+
+export type CreatedStudent = {
+  name: string;
+  email: string;
+  password?: string;
+  error?: string;
+};
+
+export const createStudents = async (
+  className: string,
+  students: { name: string; email: string }[],
+): Promise<CreatedStudent[]> => (await post("", { className, students })).json;

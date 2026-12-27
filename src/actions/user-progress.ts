@@ -8,7 +8,7 @@ import {
   getUserSubscription,
 } from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, displayName } from "@/lib/auth";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -33,8 +33,7 @@ export const upsertUserProgress = async (courseId: number) => {
       .update(userProgress)
       .set({
         activeCourseId: courseId,
-        userName: user.firstName || "User",
-        userImageSrc: user.imageUrl || "/mascot.svg",
+        userName: displayName(user.name),
       })
       .where(eq(userProgress.userId, userId));
 
@@ -46,8 +45,7 @@ export const upsertUserProgress = async (courseId: number) => {
   await db.insert(userProgress).values({
     userId,
     activeCourseId: courseId,
-    userName: user.firstName || "user",
-    userImageSrc: user.imageUrl || "/mascot.svg",
+    userName: displayName(user.name),
   });
 
   revalidatePath("/courses");

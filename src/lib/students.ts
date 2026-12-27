@@ -1,5 +1,4 @@
-import { clerkClient } from "@clerk/nextjs/server";
-import { and, countDistinct, eq } from "drizzle-orm";
+import { and, countDistinct, eq, sql } from "drizzle-orm";
 
 import db from "@/db/drizzle";
 import {
@@ -7,146 +6,129 @@ import {
   challengeProgress,
   challenges,
   lessons,
+  students,
   units,
   userProgress,
   userSubscription,
 } from "@/db/schema";
-
-const PAGE_SIZE = 500;
-
-type Account = {
-  id: string;
-  name: string;
-  email: string | null;
-  imageUrl: string | null;
-  createdAt: number | null;
-  lastSignInAt: number | null;
-};
-
-type ClerkUser = Awaited<
-  ReturnType<Awaited<ReturnType<typeof clerkClient>>["users"]["getUser"]>
->;
-
-const toAccount = (user: ClerkUser): Account => ({
-  id: user.id,
-  name: [user.firstName, user.lastName].filter(Boolean).join(" "),
-  email:
-    user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)
-      ?.emailAddress ??
-    user.emailAddresses[0]?.emailAddress ??
-    null,
-  imageUrl: user.imageUrl,
-  createdAt: user.createdAt,
-  lastSignInAt: user.lastSignInAt,
-});
-
-export const isNotFound = (error: unknown) =>
-  typeof error === "object" &&
-  error !== null &&
-  "status" in error &&
-  error.status === 404;
-
-const getAccounts = async () => {
-  const client = await clerkClient();
-  const accounts: Account[] = [];
-
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data } = await client.users.getUserList({
-      limit: PAGE_SIZE,
-      offset,
-    });
-    accounts.push(...data.map(toAccount));
-    if (data.length < PAGE_SIZE) return accounts;
-  }
-};
-
-const getAccount = async (id: string) => {
-  try {
-    const client = await clerkClient();
-    return toAccount(await client.users.getUser(id));
-  } catch (error) {
-    if (isNotFound(error)) return null;
-    throw error;
-  }
-};
+import { displayName } from "./auth";
+import { createTemporaryPassword } from "./passwords";
+import { createAdminClient } from "./supabase-admin";
 
 const percentage = (done: number, total: number) =>
   total ? Math.round((done / total) * 100) : 0;
 
-// Everyone with an account, including those who have not chosen a course yet
+const getLastSignIns = async (id?: string) => {
+  const rows = await db.execute<{ id: string; last: string | null }>(
+    id
+      ? sql`select id::text as id, last_sign_in_at::text as last from auth.users where id::text = ${id}`
+      : sql`select id::text as id, last_sign_in_at::text as last from auth.users`,
+  );
+
+  return new Map(
+    rows.map((row) => [row.id, row.last ? new Date(row.last) : null]),
+  );
+};
+
+type Student = typeof students.$inferSelect;
+type Progress = Pick<
+  typeof userProgress.$inferSelect,
+  "points" | "hearts" | "activeCourseId"
+> & { activeCourse: { title: string } | null };
+
+const toRecord = (
+  student: Student,
+  row: Progress | undefined,
+  extra: {
+    isAdmin: boolean;
+    lastSignInAt: Date | null;
+    done: number;
+    total: number;
+  },
+) => ({
+  id: student.userId,
+  name: student.name,
+  email: student.email,
+  className: student.className,
+  status: student.blocked
+    ? "blocked"
+    : student.mustChangePassword
+      ? "pending"
+      : "active",
+  createdAt: student.createdAt,
+  enrolled: !!row,
+  course: row?.activeCourse?.title ?? null,
+  points: row?.points ?? null,
+  hearts: row?.hearts ?? null,
+  ...extra,
+  percentage: percentage(extra.done, extra.total),
+});
+
 export const getStudents = async () => {
-  const [accounts, progress, totals, answers, admins] = await Promise.all([
-    getAccounts(),
-    db.query.userProgress.findMany({ with: { activeCourse: true } }),
-    db
-      .select({
-        courseId: units.courseId,
-        total: countDistinct(challenges.id),
-      })
-      .from(challenges)
-      .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
-      .innerJoin(units, eq(units.id, lessons.unitId))
-      .groupBy(units.courseId),
-    db
-      .select({
-        userId: challengeProgress.userId,
-        courseId: units.courseId,
-        done: countDistinct(challengeProgress.challengeId),
-      })
-      .from(challengeProgress)
-      .innerJoin(challenges, eq(challenges.id, challengeProgress.challengeId))
-      .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
-      .innerJoin(units, eq(units.id, lessons.unitId))
-      .where(eq(challengeProgress.completed, true))
-      .groupBy(challengeProgress.userId, units.courseId),
-    db.query.admin.findMany(),
-  ]);
+  const [people, progress, totals, answers, admins, lastSignIns] =
+    await Promise.all([
+      db.query.students.findMany(),
+      db.query.userProgress.findMany({ with: { activeCourse: true } }),
+      db
+        .select({
+          courseId: units.courseId,
+          total: countDistinct(challenges.id),
+        })
+        .from(challenges)
+        .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
+        .innerJoin(units, eq(units.id, lessons.unitId))
+        .groupBy(units.courseId),
+      db
+        .select({
+          userId: challengeProgress.userId,
+          courseId: units.courseId,
+          done: countDistinct(challengeProgress.challengeId),
+        })
+        .from(challengeProgress)
+        .innerJoin(challenges, eq(challenges.id, challengeProgress.challengeId))
+        .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
+        .innerJoin(units, eq(units.id, lessons.unitId))
+        .where(eq(challengeProgress.completed, true))
+        .groupBy(challengeProgress.userId, units.courseId),
+      db.query.admin.findMany(),
+      getLastSignIns(),
+    ]);
 
-  const accountById = new Map(accounts.map((a) => [a.id, a]));
   const progressById = new Map(progress.map((p) => [p.userId, p]));
+  const totalByCourse = new Map(totals.map((t) => [t.courseId, t.total]));
+  const doneByKey = new Map(
+    answers.map((a) => [`${a.userId}:${a.courseId}`, a.done]),
+  );
   const adminIds = new Set(admins.map((a) => a.userId));
-  const ids = new Set([...accountById.keys(), ...progressById.keys()]);
 
-  return [...ids].map((id) => {
-    const account = accountById.get(id);
-    const row = progressById.get(id);
+  return people.map((student) => {
+    const row = progressById.get(student.userId);
     const courseId = row?.activeCourseId;
-    const total = totals.find((t) => t.courseId === courseId)?.total ?? 0;
-    const done =
-      answers.find((a) => a.userId === id && a.courseId === courseId)?.done ??
-      0;
 
-    return {
-      id,
-      name: account?.name || row?.userName || "Sem nome",
-      email: account?.email ?? null,
-      imageUrl: account?.imageUrl ?? row?.userImageSrc ?? null,
-      createdAt: account?.createdAt ?? null,
-      lastSignInAt: account?.lastSignInAt ?? null,
-      hasAccount: !!account,
-      isAdmin: adminIds.has(id),
-      enrolled: !!row,
-      course: row?.activeCourse?.title ?? null,
-      points: row?.points ?? null,
-      hearts: row?.hearts ?? null,
-      done,
-      total,
-      percentage: percentage(done, total),
-    };
+    return toRecord(student, row, {
+      isAdmin: adminIds.has(student.userId),
+      lastSignInAt: lastSignIns.get(student.userId) ?? null,
+      done: doneByKey.get(`${student.userId}:${courseId}`) ?? 0,
+      total: courseId ? (totalByCourse.get(courseId) ?? 0) : 0,
+    });
   });
 };
 
 export const getStudent = async (id: string) => {
-  const [account, row, isAdmin] = await Promise.all([
-    getAccount(id),
+  const student = await db.query.students.findFirst({
+    where: eq(students.userId, id),
+  });
+
+  if (!student) return null;
+
+  const [row, adminRow, lastSignIns] = await Promise.all([
     db.query.userProgress.findFirst({
       where: eq(userProgress.userId, id),
       with: { activeCourse: true },
     }),
     db.query.admin.findFirst({ where: eq(admin.userId, id) }),
+    getLastSignIns(id),
   ]);
-
-  if (!account && !row) return null;
 
   const courseUnits = row?.activeCourseId
     ? await db.query.units.findMany({
@@ -175,13 +157,13 @@ export const getStudent = async (id: string) => {
     : [];
 
   const unitsProgress = courseUnits.map((unit) => {
-    const lessonsProgress = unit.lessons.map((lesson) => {
-      const total = lesson.challenges.length;
-      const done = lesson.challenges.filter(
-        (c) => c.challengeProgress.length > 0,
-      ).length;
-      return { id: lesson.id, title: lesson.title, done, total };
-    });
+    const lessonsProgress = unit.lessons.map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title,
+      done: lesson.challenges.filter((c) => c.challengeProgress.length > 0)
+        .length,
+      total: lesson.challenges.length,
+    }));
     const done = lessonsProgress.reduce((sum, l) => sum + l.done, 0);
     const total = lessonsProgress.reduce((sum, l) => sum + l.total, 0);
 
@@ -196,49 +178,125 @@ export const getStudent = async (id: string) => {
     };
   });
 
-  const done = unitsProgress.reduce((sum, u) => sum + u.done, 0);
-  const total = unitsProgress.reduce((sum, u) => sum + u.total, 0);
-
   return {
-    id,
-    name: account?.name || row?.userName || "Sem nome",
-    email: account?.email ?? null,
-    imageUrl: account?.imageUrl ?? row?.userImageSrc ?? null,
-    createdAt: account?.createdAt ?? null,
-    lastSignInAt: account?.lastSignInAt ?? null,
-    hasAccount: !!account,
-    isAdmin: !!isAdmin,
-    enrolled: !!row,
-    course: row?.activeCourse?.title ?? null,
-    points: row?.points ?? null,
-    hearts: row?.hearts ?? null,
-    done,
-    total,
-    percentage: percentage(done, total),
+    ...toRecord(student, row, {
+      isAdmin: !!adminRow,
+      lastSignInAt: lastSignIns.get(id) ?? null,
+      done: unitsProgress.reduce((sum, u) => sum + u.done, 0),
+      total: unitsProgress.reduce((sum, u) => sum + u.total, 0),
+    }),
     units: unitsProgress,
   };
 };
 
-export const updateStudent = async (
-  id: string,
-  data: { name: string; points?: number; hearts?: number },
-) => {
-  // Clerk keeps the name; without this it would come back on the next course change
-  try {
-    const client = await clerkClient();
-    const [firstName, ...rest] = data.name.split(/\s+/);
-    await client.users.updateUser(id, { firstName, lastName: rest.join(" ") });
-  } catch (error) {
-    if (!isNotFound(error)) throw error;
+export type NewStudent = { name: string; email: string };
+export type CreatedStudent = NewStudent & { password?: string; error?: string };
+
+export const createStudent = async (
+  { name, email }: NewStudent,
+  className: string | null,
+): Promise<CreatedStudent> => {
+  const existing = await db.query.students.findFirst({
+    where: eq(students.email, email),
+  });
+  if (existing) return { name, email, error: "Já está cadastrado" };
+
+  const supabase = createAdminClient();
+  const password = createTemporaryPassword();
+  const { data, error } = await supabase.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+
+  if (error) {
+    console.error("Student creation failed", error.code, error.status);
+    return {
+      name,
+      email,
+      error:
+        error.code === "email_exists"
+          ? "Este e-mail já tem um login no Supabase"
+          : error.code === "validation_failed" ||
+              error.code === "email_address_invalid"
+            ? "E-mail inválido"
+            : "Não foi possível cadastrar. Tente de novo",
+    };
   }
 
-  await db
-    .update(userProgress)
-    .set({ userName: data.name, points: data.points, hearts: data.hearts })
-    .where(eq(userProgress.userId, id));
+  try {
+    await db
+      .insert(students)
+      .values({ userId: data.user.id, name, email, className });
+  } catch (cause) {
+    // Without the row the login would be useless and would block a new attempt
+    await supabase.auth.admin.deleteUser(data.user.id);
+    throw cause;
+  }
+
+  return { name, email, password };
 };
 
-export const resetStudent = async (id: string) => {
+export const resetPassword = async (id: string) => {
+  const password = createTemporaryPassword();
+  const { error } = await createAdminClient().auth.admin.updateUserById(id, {
+    password,
+  });
+  if (error) throw error;
+
+  await db
+    .update(students)
+    .set({ mustChangePassword: true, sessionsValidFrom: new Date() })
+    .where(eq(students.userId, id));
+
+  return password;
+};
+
+export const updateStudent = async (
+  id: string,
+  data: {
+    name: string;
+    email: string;
+    className: string | null;
+    blocked: boolean;
+    points?: number;
+    hearts?: number;
+  },
+) => {
+  const current = await db.query.students.findFirst({
+    where: eq(students.userId, id),
+  });
+
+  if (current && current.email !== data.email) {
+    const { error } = await createAdminClient().auth.admin.updateUserById(id, {
+      email: data.email,
+      email_confirm: true,
+    });
+    if (error) throw error;
+  }
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(students)
+      .set({
+        name: data.name,
+        email: data.email,
+        className: data.className,
+        blocked: data.blocked,
+      })
+      .where(eq(students.userId, id));
+    await tx
+      .update(userProgress)
+      .set({
+        userName: displayName(data.name),
+        points: data.points,
+        hearts: data.hearts,
+      })
+      .where(eq(userProgress.userId, id));
+  });
+};
+
+export const resetProgress = async (id: string) => {
   await db.transaction(async (tx) => {
     await tx.delete(challengeProgress).where(eq(challengeProgress.userId, id));
     await tx
@@ -253,17 +311,14 @@ export const hasSubscription = async (id: string) =>
     where: eq(userSubscription.userId, id),
   }));
 
-// Removes the sign-in account first: if that fails, no progress is lost
+// Removes the login first: if that fails, no progress is lost
 export const deleteStudent = async (id: string) => {
-  try {
-    const client = await clerkClient();
-    await client.users.deleteUser(id);
-  } catch (error) {
-    if (!isNotFound(error)) throw error;
-  }
+  const { error } = await createAdminClient().auth.admin.deleteUser(id);
+  if (error && error.code !== "user_not_found") throw error;
 
   await db.transaction(async (tx) => {
     await tx.delete(challengeProgress).where(eq(challengeProgress.userId, id));
     await tx.delete(userProgress).where(eq(userProgress.userId, id));
+    await tx.delete(students).where(eq(students.userId, id));
   });
 };

@@ -1,7 +1,5 @@
 import { SITE_NAME } from "@/constants";
 import type { Metadata } from "next";
-import { ptBR } from "@clerk/localizations";
-import { ClerkProvider } from "@clerk/nextjs";
 import { Nunito } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -25,16 +23,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider afterSignOutUrl="/" localization={ptBR}>
-      <html lang="pt-BR">
-        <body className={font.className} suppressHydrationWarning={true}>
-          <Toaster />
-          <ExitModal />
-          <HeartsModal />
-          <PracticeModal />
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="pt-BR">
+      <body className={font.className} suppressHydrationWarning={true}>
+        <Toaster />
+        <ExitModal />
+        <HeartsModal />
+        <PracticeModal />
+        {children}
+      </body>
+    </html>
   );
 }

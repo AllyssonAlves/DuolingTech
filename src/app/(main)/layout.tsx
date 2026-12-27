@@ -1,11 +1,14 @@
 import { MobileHeader } from "@/components/mobile-header";
 import { SideBar } from "@/components/sidebar";
+import { requireStudent } from "@/lib/auth";
 
 type Props = {
   children: React.ReactNode;
 };
 
-const MainLayout = ({ children }: Props) => {
+const MainLayout = async ({ children }: Props) => {
+  await requireStudent();
+
   return (
     <>
       <MobileHeader />

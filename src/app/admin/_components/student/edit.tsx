@@ -1,5 +1,6 @@
 import {
   Edit,
+  email,
   FormDataConsumer,
   maxLength,
   maxValue,
@@ -7,12 +8,18 @@ import {
   NumberInput,
   required,
   SaveButton,
+  SelectInput,
   SimpleForm,
   TextInput,
   Toolbar,
 } from "react-admin";
 
 import { DeleteStudentButton } from "./delete-button";
+
+const accessChoices = [
+  { id: "active", name: "Liberado" },
+  { id: "blocked", name: "Bloqueado" },
+];
 
 const EditToolbar = () => (
   <Toolbar sx={{ justifyContent: "space-between" }}>
@@ -26,7 +33,16 @@ export const StudentEdit = () => {
     <Edit mutationMode="pessimistic" redirect="show">
       <SimpleForm toolbar={<EditToolbar />}>
         <TextInput source="name" validate={[required(), maxLength(80)]} />
-        <TextInput source="email" disabled />
+        <TextInput source="email" validate={[required(), email()]} />
+        <TextInput source="className" validate={maxLength(40)} />
+        <SelectInput
+          source="status"
+          label="Acesso"
+          choices={accessChoices}
+          // Someone who never signed in is also allowed in
+          format={(status) => (status === "blocked" ? "blocked" : "active")}
+          validate={required()}
+        />
         <FormDataConsumer>
           {({ formData }) =>
             formData.enrolled && (

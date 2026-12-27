@@ -7,7 +7,7 @@ import {
   useRefresh,
 } from "react-admin";
 
-import { resetStudent } from "../../data-provider";
+import { resetProgress } from "../../data-provider";
 
 export const ResetStudentButton = () => {
   const student = useRecordContext();
@@ -21,7 +21,7 @@ export const ResetStudentButton = () => {
   const onConfirm = async () => {
     setPending(true);
     try {
-      await resetStudent(student.id);
+      await resetProgress(student.id);
       notify("Progresso zerado", { type: "success" });
       refresh();
     } catch {

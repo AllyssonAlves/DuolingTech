@@ -1,5 +1,5 @@
 import { getIsAdmin } from "@/db/queries";
-import { getStudent, resetStudent } from "@/lib/students";
+import { getStudent, resetProgress } from "@/lib/students";
 import { NextResponse } from "next/server";
 
 export async function POST(
@@ -11,7 +11,7 @@ export async function POST(
   }
 
   const { studentId } = await params;
-  await resetStudent(studentId);
+  await resetProgress(studentId);
 
   return NextResponse.json(await getStudent(studentId));
 }

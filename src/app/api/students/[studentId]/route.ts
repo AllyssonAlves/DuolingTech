@@ -1,4 +1,5 @@
 import { getIsAdmin } from "@/db/queries";
+import { cleanClassName, cleanEmail, cleanName } from "@/lib/student-input";
 import {
   deleteStudent,
   getStudent,
@@ -33,26 +34,41 @@ export async function PUT(req: Request, { params }: Context) {
   if (!student) return fail("Aluno não encontrado", 404);
 
   const body = await req.json();
-  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const name = cleanName(body.name);
+  const email = cleanEmail(body.email);
+  const blocked = body.status === "blocked";
 
-  if (!name || name.length > 80) {
-    return fail("Informe um nome com até 80 letras", 400);
+  if (!name) return fail("Informe um nome com até 80 letras", 400);
+  if (!email) return fail("Informe um e-mail válido", 400);
+  if (blocked && student.isAdmin) {
+    return fail("Contas de administrador não podem ser bloqueadas", 403);
   }
-
-  if (!student.enrolled) {
-    await updateStudent(studentId, { name });
-  } else {
+  if (student.enrolled) {
     if (!isWholeNumber(body.points, 0, 1_000_000)) {
       return fail("Os pontos devem ser um número inteiro, de 0 para cima", 400);
     }
     if (!isWholeNumber(body.hearts, 0, 5)) {
       return fail("Os corações devem ser de 0 a 5", 400);
     }
+  }
+
+  try {
     await updateStudent(studentId, {
       name,
-      points: body.points,
-      hearts: body.hearts,
+      email,
+      className: cleanClassName(body.className),
+      blocked,
+      ...(student.enrolled && { points: body.points, hearts: body.hearts }),
     });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      (error.code === "email_exists" || error.code === "23505")
+    ) {
+      return fail("Este e-mail já é de outra conta", 409);
+    }
+    throw error;
   }
 
   return NextResponse.json(await getStudent(studentId));

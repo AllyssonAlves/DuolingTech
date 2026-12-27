@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { SideBarItem } from "./sidebar-item";
-import { ClerkLoaded, ClerkLoading, UserButton } from "@clerk/nextjs";
-import { Loader } from "lucide-react";
+import { AccountMenu } from "./account-menu";
 
 type Props = {
   className?: string;
@@ -31,9 +30,7 @@ export const SideBar = ({ className }: Props) => {
       <Link href="/learn">
         <div className="flex items-center gap-x-3 pb-7 pl-4 pt-8">
           <Image src="/mascot.svg" alt="Mascote" height={40} width={40} />
-          <h1 className="text-xl font-extrabold text-green-600">
-            {SITE_NAME}
-          </h1>
+          <h1 className="text-xl font-extrabold text-green-600">{SITE_NAME}</h1>
         </div>
       </Link>
       <div className="flex flex-1 flex-col gap-y-2">
@@ -46,14 +43,7 @@ export const SideBar = ({ className }: Props) => {
           />
         ))}
       </div>
-      <div className="p-4">
-        <ClerkLoading>
-          <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-        </ClerkLoading>
-        <ClerkLoaded>
-          <UserButton />
-        </ClerkLoaded>
-      </div>
+      <AccountMenu />
     </div>
   );
 };

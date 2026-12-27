@@ -6,6 +6,7 @@ import postgres from "postgres";
 // tables closed to the public API keys.
 const tables = [
   "admin",
+  "students",
   "courses",
   "units",
   "lessons",

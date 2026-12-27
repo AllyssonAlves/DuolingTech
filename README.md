@@ -11,7 +11,7 @@ This project is a full-fledged Duolingo clone built with Next.js, Drizzle for da
 - Frontend: Next.js (React framework)
 - Backend: Drizzle (ORM for data management)
 - Database: PostgreSQL (relational database)
-- Authentication: Clerk (optional for secure login/registration)
+- Authentication: Supabase Auth (accounts created by the teacher)
 - Payments: Stripe (optional for in-app purchases)
 
 ## 💡 Features
@@ -20,7 +20,7 @@ This project is a full-fledged Duolingo clone built with Next.js, Drizzle for da
 - 🗣 AI Voices using Elevenlabs AI
 - 🎨 Beautiful component system using Shadcn UI
 - 🎭 Amazing characters thanks to KenneyNL
-- 🔐 Auth using Clerk
+- 🔐 Auth using Supabase, with accounts managed in the admin dashboard
 - 🔊 Sound effects
 - ❤️ Hearts system
 - 🌟 Points / XP system
@@ -77,18 +77,18 @@ npm install
 - Fill in the following environment variables with your own values:
 
 ```bash
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
-CLERK_SECRET_KEY=your_clerk_secret_key
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SECRET_KEY=your_supabase_secret_key
 DATABASE_URL=your_postgres_connection_string
 STRIPE_API_KEY=your_stripe_api_key (optional)
 STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret (optional)
 NEXT_PUBLIC_APP_URL=your_app_url (optional for custom frontend URL)
 ```
 
-4. Setup Clerk Authentication
+4. Setup the accounts
 
-- Follow Clerk's documentation to create a project and obtain your keys (https://clerk.com/docs/quickstarts/setup-clerk).
-- Replace the placeholder values in .env with your actual keys.
+- Copy the project URL and a **secret key** from Supabase (Settings > API Keys) to .env.
+- After creating the tables, run `npm run professor` to create the teacher account. Students are added in /admin.
 
 5. Configure Supabase (Postgres)
 

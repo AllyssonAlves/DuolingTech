@@ -1,13 +1,14 @@
 import { cache } from "react";
 
-import { auth } from "@clerk/nextjs/server";
-import { eq } from "drizzle-orm";
+import { auth, currentUser } from "@/lib/auth";
+import { desc, eq } from "drizzle-orm";
 import db from "./drizzle";
 import {
   admin,
   challengeProgress,
   courses,
   lessons,
+  students,
   units,
   userProgress,
   userSubscription,
@@ -246,25 +247,28 @@ export const getUserSubscription = cache(async () => {
   };
 });
 
+// Each student sees the ranking of their own class
 export const getTopTenUsers = cache(async () => {
-  const { userId } = await auth();
+  const student = await currentUser();
 
-  if (!userId) {
+  if (!student) {
     return [];
   }
 
-  const data = await db.query.userProgress.findMany({
-    orderBy: (userProgress, { desc }) => [desc(userProgress.points)],
-    limit: 10,
-    columns: {
-      userId: true,
-      userName: true,
-      userImageSrc: true,
-      points: true,
-    },
-  });
-
-  return data;
+  return db
+    .select({
+      userId: userProgress.userId,
+      userName: userProgress.userName,
+      userImageSrc: userProgress.userImageSrc,
+      points: userProgress.points,
+    })
+    .from(userProgress)
+    .innerJoin(students, eq(students.userId, userProgress.userId))
+    .where(
+      student.className ? eq(students.className, student.className) : undefined,
+    )
+    .orderBy(desc(userProgress.points))
+    .limit(10);
 });
 
 export const getIsAdmin = cache(async () => {

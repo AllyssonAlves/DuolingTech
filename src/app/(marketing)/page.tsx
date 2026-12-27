@@ -1,19 +1,13 @@
-"use client";
-
-import { SITE_NAME } from "@/constants";
-import { Button } from "@/components/ui/button";
-import {
-  ClerkLoaded,
-  ClerkLoading,
-  SignUpButton,
-  SignInButton,
-  Show,
-} from "@clerk/nextjs";
-import { Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function Home() {
+import { Button } from "@/components/ui/button";
+import { SITE_NAME } from "@/constants";
+import { getSignedInStudent } from "@/lib/auth";
+
+export default async function Home() {
+  const student = await getSignedInStudent();
+
   return (
     <div
       className="mx-auto flex w-full max-w-[988px] flex-1 flex-col 
@@ -34,37 +28,17 @@ export default function Home() {
         <h1 className="max-w-[480px] text-center text-xl font-bold text-neutral-600 lg:text-3xl">
           Aprenda, pratique e domine a tecnologia com a {SITE_NAME}.
         </h1>
-        <div className="flex w-full max-w-[330px] flex-col items-center gap-y-3">
-          <ClerkLoading>
-            <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-          </ClerkLoading>
-          <ClerkLoaded>
-            <Show when="signed-out">
-              <SignUpButton
-                mode="modal"
-                fallbackRedirectUrl="/learn"
-                signInFallbackRedirectUrl="/learn"
-              >
-                <Button size="lg" variant="secondary" className="w-full">
-                  Começar agora
-                </Button>
-              </SignUpButton>
-              <SignInButton
-                mode="modal"
-                fallbackRedirectUrl="/learn"
-                signUpFallbackRedirectUrl="/learn"
-              >
-                <Button size="lg" variant="primaryOutline" className="w-full">
-                  Já tenho uma conta
-                </Button>
-              </SignInButton>
-            </Show>
-            <Show when="signed-in">
-              <Button size="lg" variant="secondary" className="w-full" asChild>
-                <Link href="/learn">Continuar aprendendo</Link>
-              </Button>
-            </Show>
-          </ClerkLoaded>
+        <div className="flex w-full max-w-[330px] flex-col items-center gap-y-4">
+          <Button size="lg" variant="secondary" className="w-full" asChild>
+            <Link href="/learn">
+              {student ? "Continuar aprendendo" : "Entrar"}
+            </Link>
+          </Button>
+          {!student && (
+            <p className="text-center text-sm text-muted-foreground">
+              Use o e-mail da escola e a senha que o professor entregou.
+            </p>
+          )}
         </div>
       </div>
     </div>

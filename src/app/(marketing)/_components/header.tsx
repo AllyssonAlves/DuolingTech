@@ -1,49 +1,30 @@
-"use client";
-
-import { SITE_NAME } from "@/constants";
-import { Button } from "@/components/ui/button";
-import {
-  ClerkLoaded,
-  ClerkLoading,
-  SignInButton,
-  UserButton,
-  Show,
-} from "@clerk/nextjs";
-import { Loader } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
-export const Header = () => {
+import { signOut } from "@/actions/session";
+import { Button } from "@/components/ui/button";
+import { SITE_NAME } from "@/constants";
+import { getSignedInStudent } from "@/lib/auth";
+
+export const Header = async () => {
+  const student = await getSignedInStudent();
+
   return (
     <header className="h-20 w-full border-b-2 border-slate-200 px-4">
-      <div
-        className="mx-auto flex h-full items-center
-       justify-between lg:max-w-screen-lg "
-      >
-        <div className="flex items-center gap-x-3 pb-7 pl-4 pt-8">
-          <Image src="/mascot.svg" alt="Mascote" height={40} width={40} />
-          <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
+      <div className="mx-auto flex h-full items-center justify-between lg:max-w-screen-lg">
+        <Link href="/" className="flex items-center gap-x-3 pl-4">
+          <Image src="/mascot.svg" alt="" height={40} width={40} />
+          <span className="text-2xl font-extrabold tracking-wide text-green-600">
             {SITE_NAME}
-          </h1>
-        </div>
-        <ClerkLoading>
-          <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-        </ClerkLoading>
-        <ClerkLoaded>
-          <Show when="signed-in">
-            <UserButton />
-          </Show>
-          <Show when="signed-out">
-            <SignInButton
-              mode="modal"
-              fallbackRedirectUrl="/learn"
-              signUpFallbackRedirectUrl="/learn"
-            >
-              <Button size="lg" variant="ghost">
-                Entrar
-              </Button>
-            </SignInButton>
-          </Show>
-        </ClerkLoaded>
+          </span>
+        </Link>
+        {student && (
+          <form action={signOut}>
+            <Button type="submit" size="lg" variant="ghost">
+              Sair
+            </Button>
+          </form>
+        )}
       </div>
     </header>
   );
