@@ -45,13 +45,19 @@ const resources = {
     fields: {
       title: "Título",
       description: "Descrição",
+      goal: "Objetivo da unidade",
       courseId: "Curso",
       order: "Ordem",
     },
   },
   lessons: {
     name: "Lição |||| Lições",
-    fields: { title: "Título", unitId: "Unidade", order: "Ordem" },
+    fields: {
+      title: "Título",
+      summary: "Resumo (uma ideia por linha)",
+      unitId: "Unidade",
+      order: "Ordem",
+    },
   },
   challenges: {
     name: "Pergunta |||| Perguntas",

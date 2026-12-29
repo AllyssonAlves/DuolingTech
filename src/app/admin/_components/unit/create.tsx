@@ -13,6 +13,7 @@ export const UnitCreate = () => {
       <SimpleForm>
         <TextInput source="title" validate={[required()]} />
         <TextInput source="description" validate={[required()]} />
+        <TextInput source="goal" multiline fullWidth />
         <ReferenceInput source="courseId" reference="courses" />
         <NumberInput source="order" validate={[required()]} />
       </SimpleForm>

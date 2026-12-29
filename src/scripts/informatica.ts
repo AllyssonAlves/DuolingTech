@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
@@ -14,8 +14,9 @@ const sql = postgres(process.env.DATABASE_URL!, {
 const db = drizzle(sql, { schema });
 
 // Without options: adds the course if it is missing.
-// With --atualizar: replaces its units and questions, unless a student has
-// already answered something, because that would erase their progress.
+// With --atualizar: brings the course up to date with the content file. It only
+// adds and reorders. Units, lessons and questions already saved keep their ids,
+// so the progress of the students is never lost.
 const update = process.argv.includes("--atualizar");
 
 const main = async () => {
@@ -25,88 +26,126 @@ const main = async () => {
 
   if (existing && !update) {
     console.log(`O curso "${course.title}" já existe. Nada foi alterado.`);
-    console.log("Para trocar o conteúdo: npm run db:informatica:atualizar");
+    console.log(
+      "Para trazer o conteúdo novo: npm run db:informatica:atualizar",
+    );
     return;
   }
 
+  const added = { lessons: 0, questions: 0 };
+
   await db.transaction(async (tx) => {
-    let courseId = existing?.id;
+    const courseId =
+      existing?.id ??
+      (await tx.insert(schema.courses).values(course).returning())[0].id;
 
-    if (courseId) {
-      const [{ answers }] = await tx
-        .select({ answers: count() })
-        .from(schema.challengeProgress)
-        .innerJoin(
-          schema.challenges,
-          eq(schema.challenges.id, schema.challengeProgress.challengeId),
-        )
-        .innerJoin(
-          schema.lessons,
-          eq(schema.lessons.id, schema.challenges.lessonId),
-        )
-        .innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId))
-        .where(eq(schema.units.courseId, courseId));
-
-      if (answers > 0) {
-        throw new Error(
-          `Atualização cancelada: já existem ${answers} respostas de alunos neste curso. Nada foi alterado.`,
-        );
-      }
-
-      await tx.delete(schema.units).where(eq(schema.units.courseId, courseId));
-    } else {
-      const [created] = await tx
-        .insert(schema.courses)
-        .values(course)
-        .returning();
-      courseId = created.id;
-    }
+    const savedUnits = await tx.query.units.findMany({
+      where: eq(schema.units.courseId, courseId),
+      with: { lessons: { with: { challenges: true } } },
+    });
 
     let position = 0;
 
     for (const [u, unit] of units.entries()) {
-      const [{ id: unitId }] = await tx
-        .insert(schema.units)
-        .values({
-          courseId,
-          title: unit.title,
-          description: unit.description,
-          order: u + 1,
-        })
-        .returning();
+      const unitData = {
+        title: unit.title,
+        description: unit.description,
+        goal: unit.goal,
+        order: u + 1,
+      };
+      const savedUnit = savedUnits.find((s) => s.title === unit.title);
+      let unitId = savedUnit?.id;
+
+      if (unitId) {
+        await tx
+          .update(schema.units)
+          .set(unitData)
+          .where(eq(schema.units.id, unitId));
+      } else {
+        const [created] = await tx
+          .insert(schema.units)
+          .values({ ...unitData, courseId })
+          .returning();
+        unitId = created.id;
+      }
 
       for (const [l, lesson] of unit.lessons.entries()) {
-        const [{ id: lessonId }] = await tx
-          .insert(schema.lessons)
-          .values({ unitId, title: lesson.title, order: l + 1 })
-          .returning();
+        const lessonData = {
+          title: lesson.title,
+          summary: lesson.summary.join("\n"),
+          order: l + 1,
+        };
+        const savedLesson = savedUnit?.lessons.find(
+          (s) => s.title === lesson.title,
+        );
+        let lessonId = savedLesson?.id;
 
-        for (const [q, question] of lesson.questions.entries()) {
-          const [{ id: challengeId }] = await tx
-            .insert(schema.challenges)
-            .values({
-              lessonId,
+        if (lessonId) {
+          await tx
+            .update(schema.lessons)
+            .set(lessonData)
+            .where(eq(schema.lessons.id, lessonId));
+        } else {
+          const [created] = await tx
+            .insert(schema.lessons)
+            .values({ ...lessonData, unitId })
+            .returning();
+          lessonId = created.id;
+          added.lessons++;
+        }
+
+        const saved = new Set(savedLesson?.challenges.map((c) => c.question));
+        const missing = lesson.questions
+          .map((question, q) => ({ question, order: q + 1 }))
+          .filter(({ question }) => !saved.has(question.question));
+
+        if (missing.length === 0) continue;
+
+        const created = await tx
+          .insert(schema.challenges)
+          .values(
+            missing.map(({ question, order }) => ({
+              lessonId: lessonId!,
               type: question.type,
               question: question.question,
-              order: q + 1,
-            })
-            .returning();
+              order,
+            })),
+          )
+          .returning();
+        added.questions += created.length;
 
-          // 0, 2, 1, 1, 0, 2... avoids an obvious pattern
-          const slot = [0, 2, 1, 1, 0, 2, 2, 1, 0][position++ % 9];
+        await tx.insert(schema.challengeOptions).values(
+          missing.flatMap(({ question, order }) => {
+            // 0, 2, 1, 1, 0, 2... avoids an obvious pattern
+            const slot = [0, 2, 1, 1, 0, 2, 2, 1, 0][position++ % 9];
+            const challengeId = created.find((c) => c.order === order)!.id;
 
-          await tx
-            .insert(schema.challengeOptions)
-            .values(
-              buildOptions(question, slot).map((o) => ({ ...o, challengeId })),
-            );
-        }
+            return buildOptions(question, slot).map((o) => ({
+              ...o,
+              challengeId,
+            }));
+          }),
+        );
+      }
+
+      // Lessons created in the admin area stay, after the ones from the file
+      const extra = (savedUnit?.lessons ?? []).filter(
+        (s) => !unit.lessons.some((lesson) => lesson.title === s.title),
+      );
+      for (const [e, lesson] of extra.entries()) {
+        await tx
+          .update(schema.lessons)
+          .set({ order: unit.lessons.length + e + 1 })
+          .where(eq(schema.lessons.id, lesson.id));
       }
     }
   });
 
   console.log(
     `Curso "${course.title}" ${existing ? "atualizado" : "criado"} com sucesso.`,
+  );
+  console.log(
+    `Entraram ${added.lessons} atividades e ${added.questions} questões. O progresso dos alunos foi mantido.`,
   );
 };
 

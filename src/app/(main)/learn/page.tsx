@@ -69,6 +69,7 @@ const LearnPage = async () => {
               id={unit.id}
               order={unit.order}
               description={unit.description}
+              goal={unit.goal}
               title={unit.title}
               lessons={unit.lessons}
               activeLesson={courseProgress?.activeLesson}

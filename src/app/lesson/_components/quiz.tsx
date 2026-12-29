@@ -7,6 +7,7 @@ import {
   userSubscription,
 } from "@/db/schema";
 import { useState } from "react";
+import { BookOpen } from "lucide-react";
 import { Header } from "./header";
 import { QuestionBubble } from "./question-bubble";
 import { Challenge } from "./challenge";
@@ -19,10 +20,13 @@ import { reduceHearts } from "@/actions/user-progress";
 import { useAudio, useWindowSize, useMount } from "react-use";
 import Image from "next/image";
 import { ResultCard } from "./result-card";
+import { StudyNotes } from "./study-notes";
 import { useHeartsModal } from "@/store/use-hearts-modal";
 import { usePracticeModal } from "@/store/use-practice-modal";
 
 type Props = {
+  title: string;
+  summary: string | null;
   initialPercentage: number;
   initialHearts: number;
   initialLessonId: number;
@@ -37,6 +41,8 @@ type Props = {
     | null;
 };
 export const Quiz = ({
+  title: lessonTitle,
+  summary,
   initialPercentage,
   initialHearts,
   initialLessonChallenges,
@@ -65,6 +71,11 @@ export const Quiz = ({
   // Tracks only the answer request, so a slow page refresh never locks the button
   const [isPending, setIsPending] = useState(false);
   const [lessonId] = useState(initialLessonId);
+  const [notes] = useState(() =>
+    (summary ?? "").split("\n").filter((note) => note.trim()),
+  );
+  // The notes open first and can be read again at any question
+  const [isStudying, setIsStudying] = useState(notes.length > 0);
   const [hearts, setHearts] = useState(initialHearts);
   const [percentage, setPercentage] = useState(() => {
     return initialPercentage === 100 ? 0 : initialPercentage;
@@ -202,6 +213,18 @@ export const Quiz = ({
     );
   }
 
+  if (isStudying) {
+    return (
+      <StudyNotes
+        title={lessonTitle}
+        notes={notes}
+        questions={challenges.length}
+        started={activeIndex > 0}
+        onStart={() => setIsStudying(false)}
+      />
+    );
+  }
+
   const title =
     challenge.type === "ASSIST"
       ? "Escolha a resposta correta"
@@ -217,6 +240,21 @@ export const Quiz = ({
       <div className="flex-1">
         <div className="flex h-full items-center justify-center">
           <div className="flex w-full flex-col gap-y-2 px-6 lg:min-h-[350px] lg:w-[600px] lg:px-0">
+            <div className="flex items-center justify-between gap-x-4 text-sm font-bold text-neutral-500">
+              <span>
+                Questão {activeIndex + 1} de {challenges.length}
+              </span>
+              {notes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsStudying(true)}
+                  className="flex items-center rounded-lg px-2 py-1 text-sky-600 hover:bg-sky-50"
+                >
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  Ver resumo
+                </button>
+              )}
+            </div>
             <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
               {title}
             </h1>

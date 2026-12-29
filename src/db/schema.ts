@@ -46,6 +46,7 @@ export const units = pgTable("units", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(), // Unit 1
   description: text("description").notNull(), // Learn the basics of spanish
+  goal: text("goal"), // What the student will be able to do
   courseId: integer("course_id")
     .references(() => courses.id, { onDelete: "cascade" })
     .notNull(),
@@ -63,6 +64,7 @@ export const unitsRelations = relations(units, ({ many, one }) => ({
 export const lessons = pgTable("lessons", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
+  summary: text("summary"), // Study notes, one per line
   unitId: integer("unit_id")
     .references(() => units.id, { onDelete: "cascade" })
     .notNull(),

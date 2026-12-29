@@ -9,6 +9,7 @@ import "react-circular-progressbar/dist/styles.css";
 
 type Props = {
   id: number;
+  title: string;
   index: number;
   totalCount: number;
   locked?: boolean;
@@ -18,6 +19,7 @@ type Props = {
 
 export const LessonButton = ({
   id,
+  title,
   index,
   percentage,
   totalCount,
@@ -41,7 +43,6 @@ export const LessonButton = ({
 
   const rightPosition = indentationLevel * 40;
 
-  const isFirst = index === 0;
   const isLast = index === totalCount;
   const isCompleted = !current && !locked;
 
@@ -56,10 +57,11 @@ export const LessonButton = ({
       style={{ pointerEvents: locked ? "none" : "auto" }}
     >
       <div
-        className="relative"
+        className="relative flex w-40 flex-col items-center"
         style={{
           right: `${rightPosition}px`,
-          marginTop: isFirst && !isCompleted ? 60 : 24,
+          // Leaves room for the "Começar" balloon
+          marginTop: current ? 60 : 24,
         }}
       >
         {current ? (
@@ -116,6 +118,14 @@ export const LessonButton = ({
             />
           </Button>
         )}
+        <span
+          className={cn(
+            "mt-2 text-center text-sm font-bold leading-tight",
+            locked ? "text-neutral-400" : "text-neutral-700",
+          )}
+        >
+          {title}
+        </span>
       </div>
     </Link>
   );

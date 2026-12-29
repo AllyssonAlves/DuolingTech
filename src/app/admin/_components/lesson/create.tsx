@@ -12,6 +12,7 @@ export const LessonCreate = () => {
     <Create>
       <SimpleForm>
         <TextInput source="title" validate={[required()]} />
+        <TextInput source="summary" multiline fullWidth minRows={3} />
         <ReferenceInput source="unitId" reference="units" />
         <NumberInput source="order" validate={[required()]} />
       </SimpleForm>

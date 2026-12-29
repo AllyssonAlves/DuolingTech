@@ -39,6 +39,8 @@ const LessonIdPage = async ({ params }: Props) => {
   return (
     <Quiz
       initialLessonId={lesson.id}
+      title={lesson.title}
+      summary={lesson.summary}
       initialLessonChallenges={lesson.challenges}
       initialHearts={userProgress.hearts}
       initialPercentage={initialPercentage}
