@@ -6,6 +6,7 @@ import postgres from "postgres";
 import * as informatica from "../content/informatica-basica";
 import * as carreira from "../content/planejamento-de-carreira";
 import * as logica from "../content/logica-de-programacao";
+import * as redes from "../content/redes-de-computadores";
 import { buildOptions } from "../content/shared";
 import * as schema from "../db/schema";
 
@@ -17,7 +18,7 @@ const sql = postgres(process.env.DATABASE_URL!, {
 const db = drizzle(sql, { schema });
 
 // Usage: tsx curso.ts <name> [--atualizar]
-const contents = { informatica, carreira, logica };
+const contents = { informatica, carreira, logica, redes };
 const name = process.argv[2] as keyof typeof contents;
 
 // Without options: adds the course if it is missing.
