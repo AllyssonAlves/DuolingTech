@@ -11,6 +11,7 @@ import * as arquitetura from "../content/arquitetura-e-manutencao";
 import * as ia from "../content/introducao-a-ia";
 import * as web from "../content/programacao-web";
 import * as aps from "../content/analise-e-projeto";
+import * as banco from "../content/banco-de-dados";
 import { buildOptions } from "../content/shared";
 import * as schema from "../db/schema";
 
@@ -31,6 +32,7 @@ const contents = {
   ia,
   web,
   aps,
+  banco,
 };
 const name = process.argv[2] as keyof typeof contents;
 

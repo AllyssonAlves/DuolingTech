@@ -16,10 +16,8 @@ type Props = {
   disabled?: boolean;
   status?: "correct" | "wrong" | "none";
   type: (typeof challenges.$inferSelect)["type"];
+  code?: boolean;
 };
-
-// Formulas, commands and lists read better in a fixed-width font
-const isCode = (text: string) => /[=<>[\]{}\\]|\w\(|\n/.test(text);
 
 export const Card = ({
   audioSrc,
@@ -32,6 +30,7 @@ export const Card = ({
   disabled,
   selected,
   status,
+  code,
 }: Props) => {
   const [audio, _, controls] = useAudio({ src: audioSrc || "" });
   const handleClick = useCallback(() => {
@@ -67,7 +66,7 @@ export const Card = ({
       )}
       <div
         className={cn(
-          "flex items-center justify-between",
+          "flex items-center justify-between gap-2",
           type === "ASSIST" && "flex-row-reverse",
         )}
       >
@@ -75,7 +74,7 @@ export const Card = ({
         <p
           className={cn(
             "text-sm text-neutral-600 lg:text-base",
-            isCode(text) && "whitespace-pre-wrap font-mono",
+            code && "whitespace-pre-wrap font-mono",
             selected && "text-sky-500",
             selected && status === "correct" && "text-green-500",
             selected && status === "wrong" && "text-rose-500",
@@ -85,7 +84,7 @@ export const Card = ({
         </p>
         <div
           className={cn(
-            "flex w-[20px] items-center justify-center rounded-lg border-2 text-xs",
+            "flex w-[20px] shrink-0 items-center justify-center rounded-lg border-2 text-xs",
             "font-semibold text-neutral-400 lg:h-[30px] lg:w-[30px] lg:text-[15px]",
             selected && "border-sky-300 text-sky-500",
             selected &&

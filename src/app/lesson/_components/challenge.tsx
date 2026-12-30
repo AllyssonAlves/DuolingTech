@@ -11,6 +11,10 @@ type Props = {
   type: (typeof challenges.$inferSelect)["type"];
 };
 
+// Formulas, commands and lists read better in a fixed-width font. All options
+// share the font, so the look never gives the answer away.
+const isCode = (text: string) => /[=<>[\]{}\\]|\w\(|\n|;$/.test(text);
+
 export const Challenge = ({
   onSelect,
   options,
@@ -19,6 +23,8 @@ export const Challenge = ({
   disabled,
   selectedOption,
 }: Props) => {
+  const code = options.some((option) => isCode(option.text));
+
   return (
     <div
       className={cn(
@@ -41,6 +47,7 @@ export const Challenge = ({
           audioSrc={option.audioSrc}
           disabled={disabled}
           type={type}
+          code={code}
         />
       ))}
     </div>

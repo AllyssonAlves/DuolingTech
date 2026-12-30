@@ -28,6 +28,8 @@
     "db:web:atualizar": "tsx ./src/scripts/curso.ts web --atualizar",
     "db:aps": "tsx ./src/scripts/curso.ts aps",
     "db:aps:atualizar": "tsx ./src/scripts/curso.ts aps --atualizar",
+    "db:banco": "tsx ./src/scripts/curso.ts banco",
+    "db:banco:atualizar": "tsx ./src/scripts/curso.ts banco --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {
