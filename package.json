@@ -16,6 +16,8 @@
     "db:informatica:atualizar": "tsx ./src/scripts/curso.ts informatica --atualizar",
     "db:carreira": "tsx ./src/scripts/curso.ts carreira",
     "db:carreira:atualizar": "tsx ./src/scripts/curso.ts carreira --atualizar",
+    "db:logica": "tsx ./src/scripts/curso.ts logica",
+    "db:logica:atualizar": "tsx ./src/scripts/curso.ts logica --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {

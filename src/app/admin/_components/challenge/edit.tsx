@@ -12,7 +12,12 @@ export const ChallengeEdit = () => {
   return (
     <Edit>
       <SimpleForm>
-        <TextInput source="question" validate={[required()]} />
+        <TextInput
+          source="question"
+          validate={[required()]}
+          multiline
+          fullWidth
+        />
         <SelectInput
           source="type"
           choices={[

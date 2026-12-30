@@ -3,6 +3,7 @@
 
 export type Question = {
   type: "SELECT" | "ASSIST";
+  // First line: the question. Next lines, if any: code
   question: string;
   answers: [string, string, string];
   images?: [string, string, string];

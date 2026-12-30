@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { Header } from "./header";
+import { CodeBlock } from "./code-block";
 import { QuestionBubble } from "./question-bubble";
 import { Challenge } from "./challenge";
 import { Footer } from "./footer";
@@ -225,10 +226,10 @@ export const Quiz = ({
     );
   }
 
+  // The first line is the question. Any other line is code
+  const [question, ...codeLines] = challenge.question.split("\n");
   const title =
-    challenge.type === "ASSIST"
-      ? "Escolha a resposta correta"
-      : challenge.question;
+    challenge.type === "ASSIST" ? "Escolha a resposta correta" : question;
 
   return (
     <>
@@ -239,7 +240,7 @@ export const Quiz = ({
       />
       <div className="flex-1">
         <div className="flex h-full items-center justify-center">
-          <div className="flex w-full flex-col gap-y-2 px-6 lg:min-h-[350px] lg:w-[600px] lg:px-0">
+          <div className="flex w-full flex-col gap-y-2 px-6 py-4 lg:min-h-[350px] lg:w-[600px] lg:px-0">
             <div className="flex items-center justify-between gap-x-4 text-sm font-bold text-neutral-500">
               <span>
                 Questão {activeIndex + 1} de {challenges.length}
@@ -260,7 +261,10 @@ export const Quiz = ({
             </h1>
             <div>
               {challenge.type === "ASSIST" && (
-                <QuestionBubble question={challenge.question} />
+                <QuestionBubble question={question} />
+              )}
+              {codeLines.length > 0 && (
+                <CodeBlock code={codeLines.join("\n")} />
               )}
               <Challenge
                 options={options}

@@ -18,6 +18,9 @@ type Props = {
   type: (typeof challenges.$inferSelect)["type"];
 };
 
+// Formulas, commands and lists read better in a fixed-width font
+const isCode = (text: string) => /[=<>[\]{}\\]|\w\(|\n/.test(text);
+
 export const Card = ({
   audioSrc,
   id,
@@ -72,6 +75,7 @@ export const Card = ({
         <p
           className={cn(
             "text-sm text-neutral-600 lg:text-base",
+            isCode(text) && "whitespace-pre-wrap font-mono",
             selected && "text-sky-500",
             selected && status === "correct" && "text-green-500",
             selected && status === "wrong" && "text-rose-500",

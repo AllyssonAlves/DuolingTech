@@ -11,7 +11,7 @@ export const ChallengeOptionCreate = () => {
   return (
     <Create>
       <SimpleForm>
-        <TextInput source="text" validate={[required()]} />
+        <TextInput source="text" validate={[required()]} multiline fullWidth />
         <BooleanInput source="correct" />
         <ReferenceInput source="challengeId" reference="challenges" />
         <TextInput source="imageSrc" />

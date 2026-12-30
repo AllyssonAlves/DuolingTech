@@ -12,7 +12,12 @@ export const ChallengeCreate = () => {
   return (
     <Create>
       <SimpleForm>
-        <TextInput source="question" validate={[required()]} />
+        <TextInput
+          source="question"
+          validate={[required()]}
+          multiline
+          fullWidth
+        />
         <SelectInput
           source="type"
           choices={[
