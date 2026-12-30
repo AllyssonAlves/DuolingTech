@@ -36,6 +36,8 @@
     "db:startups:atualizar": "tsx ./src/scripts/curso.ts startups --atualizar",
     "db:startups2": "tsx ./src/scripts/curso.ts startups2",
     "db:startups2:atualizar": "tsx ./src/scripts/curso.ts startups2 --atualizar",
+    "db:startups3": "tsx ./src/scripts/curso.ts startups3",
+    "db:startups3:atualizar": "tsx ./src/scripts/curso.ts startups3 --atualizar",
     "db:poo": "tsx ./src/scripts/curso.ts poo",
     "db:poo:atualizar": "tsx ./src/scripts/curso.ts poo --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
