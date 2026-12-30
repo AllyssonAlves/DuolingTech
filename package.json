@@ -20,6 +20,8 @@
     "db:logica:atualizar": "tsx ./src/scripts/curso.ts logica --atualizar",
     "db:redes": "tsx ./src/scripts/curso.ts redes",
     "db:redes:atualizar": "tsx ./src/scripts/curso.ts redes --atualizar",
+    "db:arquitetura": "tsx ./src/scripts/curso.ts arquitetura",
+    "db:arquitetura:atualizar": "tsx ./src/scripts/curso.ts arquitetura --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {
