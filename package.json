@@ -22,6 +22,8 @@
     "db:redes:atualizar": "tsx ./src/scripts/curso.ts redes --atualizar",
     "db:arquitetura": "tsx ./src/scripts/curso.ts arquitetura",
     "db:arquitetura:atualizar": "tsx ./src/scripts/curso.ts arquitetura --atualizar",
+    "db:ia": "tsx ./src/scripts/curso.ts ia",
+    "db:ia:atualizar": "tsx ./src/scripts/curso.ts ia --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {
