@@ -30,6 +30,16 @@ type UnitProgress = {
   lessons: LessonProgress[];
 };
 
+type CourseProgress = {
+  id: number;
+  title: string;
+  done: number;
+  total: number;
+  percentage: number;
+  // Missing for a moment when the page opens from the list
+  units?: UnitProgress[];
+};
+
 const lessonStatus = ({ done, total }: LessonProgress) => {
   if (total > 0 && done === total) return "✅ Concluída";
   if (done > 0) return `⏳ ${done} de ${total} perguntas`;
@@ -60,6 +70,21 @@ const Units = ({ units }: { units: UnitProgress[] }) => (
           ))}
         </ul>
       </details>
+    ))}
+  </div>
+);
+
+const Courses = ({ courses }: { courses: CourseProgress[] }) => (
+  <div style={{ display: "grid", gap: 24, width: "100%" }}>
+    {courses.map((course) => (
+      <section key={course.id}>
+        <h3 style={{ margin: "0 0 4px" }}>{course.title}</h3>
+        <ProgressBar value={course.percentage} />
+        <p style={{ margin: "4px 0 10px" }}>
+          {course.done} de {course.total} perguntas concluídas
+        </p>
+        <Units units={course.units ?? []} />
+      </section>
     ))}
   </div>
 );
@@ -98,18 +123,11 @@ export const StudentShow = () => {
           source="percentage"
           render={(record) =>
             record.enrolled ? (
-              <>
-                <ProgressBar value={record.percentage} />
-                {record.done} de {record.total} perguntas concluídas
-              </>
+              <Courses courses={record.courses ?? []} />
             ) : (
               "O aluno ainda não escolheu um curso"
             )
           }
-        />
-        <FunctionField
-          source="units"
-          render={(record) => <Units units={record.units ?? []} />}
         />
       </SimpleShowLayout>
     </Show>

@@ -65,10 +65,11 @@ const toRecord = (
 });
 
 export const getStudents = async () => {
-  const [people, progress, totals, answers, admins, lastSignIns] =
+  const [people, progress, allCourses, totals, answers, admins, lastSignIns] =
     await Promise.all([
       db.query.students.findMany(),
       db.query.userProgress.findMany({ with: { activeCourse: true } }),
+      db.query.courses.findMany({ orderBy: (c, { asc }) => [asc(c.id)] }),
       db
         .select({
           courseId: units.courseId,
@@ -104,13 +105,27 @@ export const getStudents = async () => {
   return people.map((student) => {
     const row = progressById.get(student.userId);
     const courseId = row?.activeCourseId;
+    const doneIn = (id?: number | null) =>
+      doneByKey.get(`${student.userId}:${id}`) ?? 0;
 
-    return toRecord(student, row, {
-      isAdmin: adminIds.has(student.userId),
-      lastSignInAt: lastSignIns.get(student.userId) ?? null,
-      done: doneByKey.get(`${student.userId}:${courseId}`) ?? 0,
-      total: courseId ? (totalByCourse.get(courseId) ?? 0) : 0,
-    });
+    return {
+      ...toRecord(student, row, {
+        isAdmin: adminIds.has(student.userId),
+        lastSignInAt: lastSignIns.get(student.userId) ?? null,
+        done: doneIn(courseId),
+        total: courseId ? (totalByCourse.get(courseId) ?? 0) : 0,
+      }),
+      // The chosen course and any other one already started
+      courses: allCourses
+        .filter(({ id }) => id === courseId || doneIn(id) > 0)
+        .map(({ id, title }) => ({
+          id,
+          title,
+          done: doneIn(id),
+          total: totalByCourse.get(id) ?? 0,
+          percentage: percentage(doneIn(id), totalByCourse.get(id) ?? 0),
+        })),
+    };
   });
 };
 
@@ -130,11 +145,11 @@ export const getStudent = async (id: string) => {
     getLastSignIns(id),
   ]);
 
-  const courseUnits = row?.activeCourseId
+  const allUnits = row
     ? await db.query.units.findMany({
-        where: eq(units.courseId, row.activeCourseId),
         orderBy: (u, { asc }) => [asc(u.order)],
         with: {
+          course: { columns: { id: true, title: true } },
           lessons: {
             orderBy: (l, { asc }) => [asc(l.order)],
             with: {
@@ -156,7 +171,7 @@ export const getStudent = async (id: string) => {
       })
     : [];
 
-  const unitsProgress = courseUnits.map((unit) => {
+  const unitsProgress = allUnits.map((unit) => {
     const lessonsProgress = unit.lessons.map((lesson) => ({
       id: lesson.id,
       title: lesson.title,
@@ -171,6 +186,7 @@ export const getStudent = async (id: string) => {
       id: unit.id,
       title: unit.title,
       description: unit.description,
+      course: unit.course,
       done,
       total,
       percentage: percentage(done, total),
@@ -178,14 +194,38 @@ export const getStudent = async (id: string) => {
     };
   });
 
+  const summarize = (list: typeof unitsProgress) => ({
+    done: list.reduce((sum, u) => sum + u.done, 0),
+    total: list.reduce((sum, u) => sum + u.total, 0),
+  });
+  const courseIds = [...new Set(unitsProgress.map((u) => u.course.id))].sort(
+    (a, b) => a - b,
+  );
+
   return {
     ...toRecord(student, row, {
       isAdmin: !!adminRow,
       lastSignInAt: lastSignIns.get(id) ?? null,
-      done: unitsProgress.reduce((sum, u) => sum + u.done, 0),
-      total: unitsProgress.reduce((sum, u) => sum + u.total, 0),
+      ...summarize(
+        unitsProgress.filter((u) => u.course.id === row?.activeCourseId),
+      ),
     }),
-    units: unitsProgress,
+    // The chosen course and any other one already started
+    courses: courseIds
+      .map((courseId) => {
+        const list = unitsProgress.filter((u) => u.course.id === courseId);
+        const { done, total } = summarize(list);
+
+        return {
+          id: courseId,
+          title: list[0].course.title,
+          done,
+          total,
+          percentage: percentage(done, total),
+          units: list,
+        };
+      })
+      .filter((c) => c.id === row?.activeCourseId || c.done > 0),
   };
 };
 

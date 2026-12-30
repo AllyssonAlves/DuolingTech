@@ -39,7 +39,7 @@ export const ResetStudentButton = () => {
         isOpen={open}
         loading={pending}
         title="Zerar progresso"
-        content={`${student.name} vai voltar ao início do curso, com 0 pontos e 5 corações. A conta continua existindo. Isso não pode ser desfeito.`}
+        content={`${student.name} vai voltar ao início de todos os cursos, com 0 pontos e 5 corações. A conta continua existindo. Isso não pode ser desfeito.`}
         onConfirm={onConfirm}
         onClose={() => setOpen(false)}
       />

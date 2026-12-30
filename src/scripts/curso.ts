@@ -3,7 +3,9 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { buildOptions, course, units } from "../content/informatica-basica";
+import * as informatica from "../content/informatica-basica";
+import * as carreira from "../content/planejamento-de-carreira";
+import { buildOptions } from "../content/shared";
 import * as schema from "../db/schema";
 
 const sql = postgres(process.env.DATABASE_URL!, {
@@ -13,6 +15,10 @@ const sql = postgres(process.env.DATABASE_URL!, {
 });
 const db = drizzle(sql, { schema });
 
+// Usage: tsx curso.ts <name> [--atualizar]
+const contents = { informatica, carreira };
+const name = process.argv[2] as keyof typeof contents;
+
 // Without options: adds the course if it is missing.
 // With --atualizar: brings the course up to date with the content file. It only
 // adds and reorders. Units, lessons and questions already saved keep their ids,
@@ -20,15 +26,19 @@ const db = drizzle(sql, { schema });
 const update = process.argv.includes("--atualizar");
 
 const main = async () => {
+  if (!Object.hasOwn(contents, name)) {
+    throw new Error(`Informe o curso: ${Object.keys(contents).join(" ou ")}.`);
+  }
+
+  const { course, units } = contents[name];
+
   const existing = await db.query.courses.findFirst({
     where: eq(schema.courses.title, course.title),
   });
 
   if (existing && !update) {
     console.log(`O curso "${course.title}" já existe. Nada foi alterado.`);
-    console.log(
-      "Para trazer o conteúdo novo: npm run db:informatica:atualizar",
-    );
+    console.log(`Para trazer o conteúdo novo: npm run db:${name}:atualizar`);
     return;
   }
 
@@ -145,7 +155,7 @@ const main = async () => {
     `Curso "${course.title}" ${existing ? "atualizado" : "criado"} com sucesso.`,
   );
   console.log(
-    `Entraram ${added.lessons} atividades e ${added.questions} questões. O progresso dos alunos foi mantido.`,
+    `Entraram ${added.lessons} atividades e ${added.questions} questões.${existing ? " O progresso dos alunos foi mantido." : ""}`,
   );
 };
 

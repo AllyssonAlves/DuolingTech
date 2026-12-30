@@ -12,8 +12,10 @@
     "db:seed": "tsx ./src/scripts/seed.ts",
     "db:reset": "tsx ./src/scripts/reset.ts",
     "professor": "tsx ./src/scripts/professor.ts",
-    "db:informatica": "tsx ./src/scripts/informatica.ts",
-    "db:informatica:atualizar": "tsx ./src/scripts/informatica.ts --atualizar",
+    "db:informatica": "tsx ./src/scripts/curso.ts informatica",
+    "db:informatica:atualizar": "tsx ./src/scripts/curso.ts informatica --atualizar",
+    "db:carreira": "tsx ./src/scripts/curso.ts carreira",
+    "db:carreira:atualizar": "tsx ./src/scripts/curso.ts carreira --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {

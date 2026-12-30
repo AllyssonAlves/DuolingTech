@@ -13,6 +13,7 @@ import {
 } from "react-admin";
 
 import { ClassFilter } from "./class-filter";
+import { exportStudents } from "./export";
 import { ProgressBar } from "./progress-bar";
 import { statusChoices, statusLabel } from "./status";
 
@@ -42,6 +43,7 @@ export const StudentList = () => {
       actions={<Actions />}
       sort={{ field: "name", order: "ASC" }}
       perPage={50}
+      exporter={exportStudents}
       empty={false}
     >
       <Datagrid rowClick="show" bulkActionButtons={false}>
@@ -56,7 +58,20 @@ export const StudentList = () => {
           source="percentage"
           render={(record) =>
             record.enrolled ? (
-              <ProgressBar value={record.percentage} />
+              <div style={{ display: "grid", gap: 6 }}>
+                {record.courses?.map(
+                  (course: {
+                    id: number;
+                    title: string;
+                    percentage: number;
+                  }) => (
+                    <div key={course.id}>
+                      <div style={{ fontSize: 12 }}>{course.title}</div>
+                      <ProgressBar value={course.percentage} />
+                    </div>
+                  ),
+                )}
+              </div>
             ) : (
               "Não começou"
             )
