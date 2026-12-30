@@ -40,6 +40,8 @@
     "db:startups3:atualizar": "tsx ./src/scripts/curso.ts startups3 --atualizar",
     "db:poo": "tsx ./src/scripts/curso.ts poo",
     "db:poo:atualizar": "tsx ./src/scripts/curso.ts poo --atualizar",
+    "db:qualidade": "tsx ./src/scripts/curso.ts qualidade",
+    "db:qualidade:atualizar": "tsx ./src/scripts/curso.ts qualidade --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {
