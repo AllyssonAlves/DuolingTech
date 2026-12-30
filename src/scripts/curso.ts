@@ -14,6 +14,7 @@ import * as aps from "../content/analise-e-projeto";
 import * as banco from "../content/banco-de-dados";
 import * as design from "../content/design-de-interfaces";
 import * as startups from "../content/gestao-de-startups";
+import * as poo from "../content/programacao-orientada-a-objetos";
 import { buildOptions } from "../content/shared";
 import * as schema from "../db/schema";
 
@@ -37,6 +38,7 @@ const contents = {
   banco,
   design,
   startups,
+  poo,
 };
 const name = process.argv[2] as keyof typeof contents;
 
