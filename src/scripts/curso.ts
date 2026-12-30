@@ -11,6 +11,7 @@ import * as arquitetura from "../content/arquitetura-e-manutencao";
 import * as ia from "../content/introducao-a-ia";
 import * as web from "../content/programacao-web";
 import * as qualidade from "../content/qualidade-e-teste";
+import * as mobile from "../content/desenvolvimento-mobile";
 import * as aps from "../content/analise-e-projeto";
 import * as banco from "../content/banco-de-dados";
 import * as design from "../content/design-de-interfaces";
@@ -45,6 +46,7 @@ const contents = {
   startups3,
   poo,
   qualidade,
+  mobile,
 };
 const name = process.argv[2] as keyof typeof contents;
 

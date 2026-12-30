@@ -42,6 +42,8 @@
     "db:poo:atualizar": "tsx ./src/scripts/curso.ts poo --atualizar",
     "db:qualidade": "tsx ./src/scripts/curso.ts qualidade",
     "db:qualidade:atualizar": "tsx ./src/scripts/curso.ts qualidade --atualizar",
+    "db:mobile": "tsx ./src/scripts/curso.ts mobile",
+    "db:mobile:atualizar": "tsx ./src/scripts/curso.ts mobile --atualizar",
     "db:prod": "tsx ./src/scripts/prod.ts"
   },
   "dependencies": {
