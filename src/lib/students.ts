@@ -6,13 +6,16 @@ import {
   challengeProgress,
   challenges,
   lessons,
+  studentCourses,
   students,
   units,
   userProgress,
   userSubscription,
 } from "@/db/schema";
 import { displayName } from "./auth";
+import { ensureClass, getClasses } from "./classes";
 import { createTemporaryPassword } from "./passwords";
+import { CourseRules } from "./student-input";
 import { createAdminClient } from "./supabase-admin";
 
 const percentage = (done: number, total: number) =>
@@ -64,36 +67,77 @@ const toRecord = (
   percentage: percentage(extra.done, extra.total),
 });
 
+// What each student may open, and whether it came from the class or from an
+// exception made for that student
+const loadAccess = async () => {
+  const [allCourses, classList, exceptions] = await Promise.all([
+    db.query.courses.findMany({ orderBy: (c, { asc }) => [asc(c.id)] }),
+    getClasses(),
+    db.query.studentCourses.findMany(),
+  ]);
+  const openByClass = new Map(
+    classList.map((c) => [c.name.toLowerCase(), new Set(c.courseIds)]),
+  );
+  const exceptionByKey = new Map(
+    exceptions.map((e) => [`${e.userId}:${e.courseId}`, e.allowed]),
+  );
+
+  return (student: Student, isAdmin: boolean) => {
+    const fromClass = openByClass.get(student.className?.toLowerCase() ?? "");
+
+    return allCourses.map(({ id, title }) => {
+      const exception = exceptionByKey.get(`${student.userId}:${id}`);
+
+      return {
+        id,
+        title,
+        byClass: !!fromClass?.has(id),
+        exception: exception ?? null,
+        allowed: isAdmin || (exception ?? !!fromClass?.has(id)),
+      };
+    });
+  };
+};
+
 export const getStudents = async () => {
-  const [people, progress, allCourses, totals, answers, admins, lastSignIns] =
-    await Promise.all([
-      db.query.students.findMany(),
-      db.query.userProgress.findMany({ with: { activeCourse: true } }),
-      db.query.courses.findMany({ orderBy: (c, { asc }) => [asc(c.id)] }),
-      db
-        .select({
-          courseId: units.courseId,
-          total: countDistinct(challenges.id),
-        })
-        .from(challenges)
-        .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
-        .innerJoin(units, eq(units.id, lessons.unitId))
-        .groupBy(units.courseId),
-      db
-        .select({
-          userId: challengeProgress.userId,
-          courseId: units.courseId,
-          done: countDistinct(challengeProgress.challengeId),
-        })
-        .from(challengeProgress)
-        .innerJoin(challenges, eq(challenges.id, challengeProgress.challengeId))
-        .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
-        .innerJoin(units, eq(units.id, lessons.unitId))
-        .where(eq(challengeProgress.completed, true))
-        .groupBy(challengeProgress.userId, units.courseId),
-      db.query.admin.findMany(),
-      getLastSignIns(),
-    ]);
+  const [
+    people,
+    progress,
+    allCourses,
+    totals,
+    answers,
+    admins,
+    lastSignIns,
+    accessOf,
+  ] = await Promise.all([
+    db.query.students.findMany(),
+    db.query.userProgress.findMany({ with: { activeCourse: true } }),
+    db.query.courses.findMany({ orderBy: (c, { asc }) => [asc(c.id)] }),
+    db
+      .select({
+        courseId: units.courseId,
+        total: countDistinct(challenges.id),
+      })
+      .from(challenges)
+      .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
+      .innerJoin(units, eq(units.id, lessons.unitId))
+      .groupBy(units.courseId),
+    db
+      .select({
+        userId: challengeProgress.userId,
+        courseId: units.courseId,
+        done: countDistinct(challengeProgress.challengeId),
+      })
+      .from(challengeProgress)
+      .innerJoin(challenges, eq(challenges.id, challengeProgress.challengeId))
+      .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
+      .innerJoin(units, eq(units.id, lessons.unitId))
+      .where(eq(challengeProgress.completed, true))
+      .groupBy(challengeProgress.userId, units.courseId),
+    db.query.admin.findMany(),
+    getLastSignIns(),
+    loadAccess(),
+  ]);
 
   const progressById = new Map(progress.map((p) => [p.userId, p]));
   const totalByCourse = new Map(totals.map((t) => [t.courseId, t.total]));
@@ -115,6 +159,10 @@ export const getStudents = async () => {
         done: doneIn(courseId),
         total: courseId ? (totalByCourse.get(courseId) ?? 0) : 0,
       }),
+      openCourses: accessOf(student, adminIds.has(student.userId)).filter(
+        (c) => c.allowed,
+      ).length,
+      totalCourses: allCourses.length,
       // The chosen course and any other one already started
       courses: allCourses
         .filter(({ id }) => id === courseId || doneIn(id) > 0)
@@ -136,14 +184,16 @@ export const getStudent = async (id: string) => {
 
   if (!student) return null;
 
-  const [row, adminRow, lastSignIns] = await Promise.all([
+  const [row, adminRow, lastSignIns, accessOf] = await Promise.all([
     db.query.userProgress.findFirst({
       where: eq(userProgress.userId, id),
       with: { activeCourse: true },
     }),
     db.query.admin.findFirst({ where: eq(admin.userId, id) }),
     getLastSignIns(id),
+    loadAccess(),
   ]);
+  const access = accessOf(student, !!adminRow);
 
   const allUnits = row
     ? await db.query.units.findMany({
@@ -210,6 +260,12 @@ export const getStudent = async (id: string) => {
         unitsProgress.filter((u) => u.course.id === row?.activeCourseId),
       ),
     }),
+    access,
+    courseRules: Object.fromEntries(
+      access
+        .filter((c) => c.exception !== null)
+        .map((c) => [c.id, c.exception ? "allow" : "block"]),
+    ) as CourseRules,
     // The chosen course and any other one already started
     courses: courseIds
       .map((courseId) => {
@@ -301,6 +357,7 @@ export const updateStudent = async (
     blocked: boolean;
     points?: number;
     hearts?: number;
+    courseRules?: CourseRules;
   },
 ) => {
   const current = await db.query.students.findFirst({
@@ -315,13 +372,20 @@ export const updateStudent = async (
     if (error) throw error;
   }
 
+  const className = await ensureClass(data.className);
+  const known = new Set(
+    (await db.query.courses.findMany({ columns: { id: true } })).map(
+      (c) => c.id,
+    ),
+  );
+
   await db.transaction(async (tx) => {
     await tx
       .update(students)
       .set({
         name: data.name,
         email: data.email,
-        className: data.className,
+        className,
         blocked: data.blocked,
       })
       .where(eq(students.userId, id));
@@ -333,6 +397,19 @@ export const updateStudent = async (
         hearts: data.hearts,
       })
       .where(eq(userProgress.userId, id));
+
+    if (!data.courseRules) return;
+
+    const rules = Object.entries(data.courseRules)
+      .map(([courseId, rule]) => ({
+        userId: id,
+        courseId: Number(courseId),
+        allowed: rule === "allow",
+      }))
+      .filter((rule) => known.has(rule.courseId));
+
+    await tx.delete(studentCourses).where(eq(studentCourses.userId, id));
+    if (rules.length) await tx.insert(studentCourses).values(rules);
   });
 };
 

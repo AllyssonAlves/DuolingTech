@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Title, useNotify } from "react-admin";
+import { Button, Title, useGetList, useNotify } from "react-admin";
 
 import { parseStudentList } from "@/lib/student-input";
 import { createStudents, CreatedStudent } from "../../data-provider";
@@ -28,6 +28,10 @@ const cellStyle = {
 
 export const StudentCreate = () => {
   const notify = useNotify();
+  const { data: classes = [] } = useGetList("classes", {
+    pagination: { page: 1, perPage: 10_000 },
+    sort: { field: "name", order: "ASC" },
+  });
   const [className, setClassName] = useState("");
   const [text, setText] = useState("");
   const [done, setDone] = useState<number>();
@@ -86,10 +90,20 @@ export const StudentCreate = () => {
           onChange={(event) => setClassName(event.target.value)}
           placeholder="DDS 2027.1"
           maxLength={40}
+          list="turmas"
           disabled={pending}
           style={fieldStyle}
         />
+        <datalist id="turmas">
+          {classes.map(({ id, name }) => (
+            <option key={id} value={name} />
+          ))}
+        </datalist>
       </label>
+      <p style={{ margin: "8px 0 0", opacity: 0.8 }}>
+        Escolha uma turma que já existe. Uma turma nova começa com todos os
+        cursos bloqueados: libere em Turmas.
+      </p>
 
       <label style={{ display: "block", marginTop: 20, fontWeight: 600 }}>
         Alunos, um por linha

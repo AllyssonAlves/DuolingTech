@@ -8,7 +8,7 @@ import { upsertUserProgress } from "@/actions/user-progress";
 import { toast } from "sonner";
 
 type Props = {
-  courses: (typeof courses.$inferSelect)[];
+  courses: (typeof courses.$inferSelect & { locked: boolean })[];
   activreCourseId?: typeof userProgress.$inferSelect.activeCourseId;
 };
 
@@ -25,7 +25,14 @@ export const List = ({ courses, activreCourseId }: Props) => {
 
     setPending(true);
     upsertUserProgress(id)
-      .then(() => router.push("/learn"))
+      .then((response) => {
+        if (response?.error === "locked") {
+          toast.error("Este curso está bloqueado para você.");
+          router.refresh();
+          return;
+        }
+        router.push("/learn");
+      })
       .catch(() => toast.error("Algo deu errado. Tente de novo."))
       .finally(() => setPending(false));
   };
@@ -40,6 +47,7 @@ export const List = ({ courses, activreCourseId }: Props) => {
           onClick={onClick}
           title={course.title}
           disabled={pending}
+          locked={course.locked}
           active={course.id === activreCourseId}
         />
       ))}

@@ -3,6 +3,8 @@
 import { POINTS_TO_REFILL } from "@/constants";
 import db from "@/db/drizzle";
 import {
+  canAnswerChallenge,
+  canOpenCourse,
   getCourseById,
   getUserProgress,
   getUserSubscription,
@@ -21,6 +23,8 @@ export const upsertUserProgress = async (courseId: number) => {
   const course = await getCourseById(courseId);
 
   if (!course) throw new Error("Course not found");
+
+  if (!(await canOpenCourse(courseId))) return { error: "locked" };
 
   if (!course.units.length || !course.units[0].lessons.length) {
     throw new Error("Course is empty");
@@ -69,6 +73,8 @@ export const reduceHearts = async (challengeId: number) => {
   if (!challenge) {
     throw new Error("Challenge Not Found");
   }
+
+  if (!(await canAnswerChallenge(challengeId))) return { error: "locked" };
 
   const lessonId = challenge.id;
 

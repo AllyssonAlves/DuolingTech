@@ -1,18 +1,68 @@
 import { cache } from "react";
 
 import { auth, currentUser } from "@/lib/auth";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import db from "./drizzle";
 import {
   admin,
   challengeProgress,
+  challenges,
+  classCourses,
+  classes,
   courses,
   lessons,
+  studentCourses,
   students,
   units,
   userProgress,
   userSubscription,
 } from "./schema";
+
+// Which courses the signed-in person may open. Teachers may open all of them
+export const getCourseAccess = cache(async () => {
+  const student = await currentUser();
+  const none = { all: false, ids: new Set<number>() };
+
+  if (!student) return none;
+  if (await getIsAdmin()) return { ...none, all: true };
+
+  const [fromClass, exceptions] = await Promise.all([
+    student.className
+      ? db
+          .select({ courseId: classCourses.courseId })
+          .from(classCourses)
+          .innerJoin(classes, eq(classes.id, classCourses.classId))
+          .where(sql`lower(${classes.name}) = lower(${student.className})`)
+      : [],
+    db.query.studentCourses.findMany({
+      where: eq(studentCourses.userId, student.userId),
+    }),
+  ]);
+
+  const ids = new Set(fromClass.map((row) => row.courseId));
+  exceptions.forEach(({ courseId, allowed }) =>
+    allowed ? ids.add(courseId) : ids.delete(courseId),
+  );
+
+  return { all: false, ids };
+});
+
+export const canOpenCourse = async (courseId: number) => {
+  const access = await getCourseAccess();
+
+  return access.all || access.ids.has(courseId);
+};
+
+export const canAnswerChallenge = async (challengeId: number) => {
+  const [row] = await db
+    .select({ courseId: units.courseId })
+    .from(challenges)
+    .innerJoin(lessons, eq(lessons.id, challenges.lessonId))
+    .innerJoin(units, eq(units.id, lessons.unitId))
+    .where(eq(challenges.id, challengeId));
+
+  return !!row && canOpenCourse(row.courseId);
+};
 
 export const getUserProgress = cache(async () => {
   const { userId } = await auth();
@@ -25,6 +75,11 @@ export const getUserProgress = cache(async () => {
       activeCourse: true,
     },
   });
+
+  // A course locked after being chosen stops being the current one
+  if (data?.activeCourseId && !(await canOpenCourse(data.activeCourseId))) {
+    return { ...data, activeCourseId: null, activeCourse: null };
+  }
 
   return data;
 });
@@ -78,9 +133,15 @@ export const getUnits = cache(async () => {
 });
 
 export const getCourses = cache(async () => {
-  const data = await db.query.courses.findMany();
+  const [data, access] = await Promise.all([
+    db.query.courses.findMany({ orderBy: (c, { asc }) => [asc(c.id)] }),
+    getCourseAccess(),
+  ]);
 
-  return data;
+  return data.map((course) => ({
+    ...course,
+    locked: !access.all && !access.ids.has(course.id),
+  }));
 });
 
 export const getCourseById = cache(async (courseId: number) => {
@@ -167,6 +228,7 @@ export const getLesson = cache(async (id?: number) => {
   const data = await db.query.lessons.findFirst({
     where: eq(lessons.id, lessonId),
     with: {
+      unit: { columns: { courseId: true } },
       challenges: {
         orderBy: (challenges, { asc }) => [asc(challenges.order)],
         with: {
@@ -182,6 +244,10 @@ export const getLesson = cache(async (id?: number) => {
   });
 
   if (!data || !data.challenges) {
+    return null;
+  }
+
+  if (!(await canOpenCourse(data.unit.courseId))) {
     return null;
   }
 

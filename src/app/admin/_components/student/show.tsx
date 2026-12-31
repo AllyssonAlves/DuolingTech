@@ -89,6 +89,24 @@ const Courses = ({ courses }: { courses: CourseProgress[] }) => (
   </div>
 );
 
+type CourseAccess = {
+  id: number;
+  title: string;
+  allowed: boolean;
+  exception: boolean | null;
+};
+
+const OpenCourses = ({ access }: { access: CourseAccess[] }) => (
+  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+    {access.map(({ id, title, allowed, exception }) => (
+      <li key={id} style={{ marginBottom: 4, opacity: allowed ? 1 : 0.65 }}>
+        {allowed ? "✅" : "🔒"} {title}
+        {exception !== null && " (só para este aluno)"}
+      </li>
+    ))}
+  </ul>
+);
+
 const Actions = () => (
   <TopToolbar>
     <EditButton />
@@ -117,6 +135,10 @@ export const StudentShow = () => {
           emptyText="Nunca"
         />
         <TextField source="course" emptyText="Ainda não escolheu" />
+        <FunctionField
+          source="access"
+          render={(record) => <OpenCourses access={record.access ?? []} />}
+        />
         <NumberField source="points" emptyText="—" />
         <NumberField source="hearts" emptyText="—" />
         <FunctionField

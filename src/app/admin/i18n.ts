@@ -33,7 +33,13 @@ const resources = {
       createdAt: "Cadastro",
       lastSignInAt: "Último login",
       isAdmin: "Perfil",
+      openCourses: "Cursos liberados",
+      access: "Cursos liberados",
     },
+  },
+  classes: {
+    name: "Turma |||| Turmas",
+    fields: { name: "Nome da turma", courseIds: "Cursos liberados" },
   },
   courses: {
     name: "Curso |||| Cursos",

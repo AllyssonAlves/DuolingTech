@@ -1,4 +1,5 @@
 import { getIsAdmin } from "@/db/queries";
+import { ensureClass } from "@/lib/classes";
 import { cleanClassName, cleanEmail, cleanName } from "@/lib/student-input";
 import { createStudent, CreatedStudent, getStudents } from "@/lib/students";
 import { NextResponse } from "next/server";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     return fail(`Envie de 1 a ${MAX_PER_REQUEST} alunos por vez`, 400);
   }
 
-  const className = cleanClassName(body.className);
+  const className = await ensureClass(cleanClassName(body.className));
   const results: CreatedStudent[] = [];
 
   for (const item of list) {

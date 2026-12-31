@@ -80,3 +80,13 @@ export const createStudents = async (
   className: string,
   students: { name: string; email: string }[],
 ): Promise<CreatedStudent[]> => (await post("", { className, students })).json;
+
+export const setClassCourse = (
+  classId: RaRecord["id"],
+  courseId: RaRecord["id"],
+  allowed: boolean,
+) =>
+  fetchUtils.fetchJson(`${API}/classes/${classId}/courses/${courseId}`, {
+    method: "PUT",
+    body: JSON.stringify({ allowed }),
+  });

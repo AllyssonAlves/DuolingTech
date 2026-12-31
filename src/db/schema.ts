@@ -4,6 +4,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -41,6 +42,41 @@ export const coursesRelations = relations(courses, ({ many }) => ({
   userProgress: many(userProgress),
   units: many(units),
 }));
+
+// A class (turma). Students point to it by name, in students.className
+export const classes = pgTable("classes", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+});
+
+// Courses open to a class. No row means the course is locked
+export const classCourses = pgTable(
+  "class_courses",
+  {
+    classId: integer("class_id")
+      .references(() => classes.id, { onDelete: "cascade" })
+      .notNull(),
+    courseId: integer("course_id")
+      .references(() => courses.id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  (table) => ({ pk: primaryKey({ columns: [table.classId, table.courseId] }) }),
+);
+
+// Exceptions for one student. They win over the rule of the class
+export const studentCourses = pgTable(
+  "student_courses",
+  {
+    userId: text("user_id")
+      .references(() => students.userId, { onDelete: "cascade" })
+      .notNull(),
+    courseId: integer("course_id")
+      .references(() => courses.id, { onDelete: "cascade" })
+      .notNull(),
+    allowed: boolean("allowed").notNull(),
+  },
+  (table) => ({ pk: primaryKey({ columns: [table.userId, table.courseId] }) }),
+);
 
 export const units = pgTable("units", {
   id: serial("id").primaryKey(),

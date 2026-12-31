@@ -77,6 +77,10 @@ export const StudentList = () => {
             )
           }
         />
+        <FunctionField
+          source="openCourses"
+          render={(record) => `${record.openCourses} de ${record.totalCourses}`}
+        />
         <NumberField source="points" emptyText="—" />
         <DateField source="lastSignInAt" locales="pt-BR" emptyText="Nunca" />
         <FunctionField

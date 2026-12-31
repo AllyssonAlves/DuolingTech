@@ -105,6 +105,12 @@ export const Quiz = ({
     setSelectedOption(id);
   };
 
+  // The teacher closed the course while the lesson was open
+  const onLocked = () => {
+    toast.error("Este curso está bloqueado para você.");
+    router.push("/courses");
+  };
+
   const onContinue = () => {
     if (!selectedOption || isPending) return;
 
@@ -135,6 +141,8 @@ export const Quiz = ({
             return;
           }
 
+          if (response?.error === "locked") return onLocked();
+
           correctControl.play();
           setStatus("correct");
           setPercentage((prev) => prev + 100 / challenges.length);
@@ -153,6 +161,8 @@ export const Quiz = ({
             openHeartsModal();
             return;
           }
+
+          if (response?.error === "locked") return onLocked();
 
           incorrectControl.play();
           setStatus("wrong");

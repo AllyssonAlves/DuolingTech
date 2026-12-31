@@ -2,7 +2,11 @@
 
 import { UserProgress } from "@/components/user-progress";
 import db from "@/db/drizzle";
-import { getUserProgress, getUserSubscription } from "@/db/queries";
+import {
+  canAnswerChallenge,
+  getUserProgress,
+  getUserSubscription,
+} from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { and, eq } from "drizzle-orm";
@@ -23,6 +27,8 @@ export const upsertChallengeProgress = async (challengeId: number) => {
   });
 
   if (!challenge) throw new Error("challenge not Found");
+
+  if (!(await canAnswerChallenge(challengeId))) return { error: "locked" };
 
   const lessonId = challenge.lessonId;
 

@@ -20,6 +20,11 @@ const CoursesPage = async () => {
   return (
     <div className="mx-auto h-full max-w-[912px] px-3">
       <h1 className="text-2xl font-bold text-neutral-700">Cursos</h1>
+      {courses.length > 0 && courses.every((course) => course.locked) && (
+        <p className="mt-2 text-neutral-600">
+          Nenhum curso foi liberado para você ainda. Fale com o seu professor.
+        </p>
+      )}
       <List courses={courses} activreCourseId={userProgress?.activeCourseId} />
     </div>
   );

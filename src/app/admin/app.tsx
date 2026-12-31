@@ -10,6 +10,10 @@ import { StudentCreate } from "./_components/student/create";
 import { StudentShow } from "./_components/student/show";
 import { StudentEdit } from "./_components/student/edit";
 
+import { ClassList } from "./_components/class/list";
+import { ClassCreate } from "./_components/class/create";
+import { ClassEdit } from "./_components/class/edit";
+
 import { CourseList } from "./_components/course/list";
 import { CourseCreate } from "./_components/course/create";
 import { CourseEdit } from "./_components/course/edit";
@@ -40,6 +44,13 @@ const App = () => {
         show={StudentShow}
         edit={StudentEdit}
         create={StudentCreate}
+      />
+      <Resource
+        name="classes"
+        recordRepresentation="name"
+        list={ClassList}
+        create={ClassCreate}
+        edit={ClassEdit}
       />
       <Resource
         name="courses"

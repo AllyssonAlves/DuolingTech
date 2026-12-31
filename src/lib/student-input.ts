@@ -16,6 +16,26 @@ export const cleanEmail = (value: unknown) => {
 export const cleanClassName = (value: unknown) =>
   clean(value).slice(0, 40) || null;
 
+const isId = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) > 0;
+
+export const cleanIds = (value: unknown) =>
+  Array.isArray(value) ? [...new Set(value.filter(isId))] : [];
+
+// { "12": "allow", "13": "block" }. Any other value means "follow the class"
+export type CourseRules = Record<string, "allow" | "block">;
+
+export const cleanCourseRules = (value: unknown): CourseRules | undefined => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([id, rule]) =>
+        isId(Number(id)) && (rule === "allow" || rule === "block"),
+    ),
+  );
+};
+
 export type ParsedLine = { line: number; name: string; email: string };
 
 // Accepts rows pasted from a spreadsheet, or typed with a comma or semicolon,

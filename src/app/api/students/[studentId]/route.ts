@@ -1,5 +1,10 @@
 import { getIsAdmin } from "@/db/queries";
-import { cleanClassName, cleanEmail, cleanName } from "@/lib/student-input";
+import {
+  cleanClassName,
+  cleanCourseRules,
+  cleanEmail,
+  cleanName,
+} from "@/lib/student-input";
 import {
   deleteStudent,
   getStudent,
@@ -58,6 +63,7 @@ export async function PUT(req: Request, { params }: Context) {
       email,
       className: cleanClassName(body.className),
       blocked,
+      courseRules: cleanCourseRules(body.courseRules),
       ...(student.enrolled && { points: body.points, hearts: body.hearts }),
     });
   } catch (error) {

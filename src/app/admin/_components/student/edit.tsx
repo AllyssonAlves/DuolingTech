@@ -14,6 +14,8 @@ import {
   Toolbar,
 } from "react-admin";
 
+import { ClassInput } from "./class-input";
+import { CourseRules } from "./course-rules";
 import { DeleteStudentButton } from "./delete-button";
 
 const accessChoices = [
@@ -34,7 +36,7 @@ export const StudentEdit = () => {
       <SimpleForm toolbar={<EditToolbar />}>
         <TextInput source="name" validate={[required(), maxLength(80)]} />
         <TextInput source="email" validate={[required(), email()]} />
-        <TextInput source="className" validate={maxLength(40)} />
+        <ClassInput />
         <SelectInput
           source="status"
           label="Acesso"
@@ -61,6 +63,7 @@ export const StudentEdit = () => {
             )
           }
         </FormDataConsumer>
+        <CourseRules />
       </SimpleForm>
     </Edit>
   );
