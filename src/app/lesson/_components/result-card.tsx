@@ -24,7 +24,7 @@ export const ResultCard = ({ value, variant }: Props) => {
           variant === "points" && "bg-orange-400",
         )}
       >
-        {variant === "hearts" ? "Corações" : "Total de XP"}
+        {variant === "hearts" ? "Corações" : "XP ganho"}
       </div>
       <div
         className={cn(

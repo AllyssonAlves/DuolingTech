@@ -1,5 +1,4 @@
 import { FeedWrapper } from "@/components/feed-wrapper";
-import { Promo } from "@/components/promo";
 import { StickyWrapper } from "@/components/sticky-wrapper";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
@@ -13,7 +12,7 @@ import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} | Missões`,
-  description: "Ganhe pontos para completar missões.",
+  description: "Ganhe XP para completar missões.",
 };
 
 const QuestsPage = async () => {
@@ -40,7 +39,6 @@ const QuestsPage = async () => {
           points={userProgress.points}
           hasActiveSubscription={isPro}
         />
-        {!isPro && <Promo />}
       </StickyWrapper>
       <FeedWrapper>
         <div className="flex w-full flex-col items-center">
@@ -49,10 +47,13 @@ const QuestsPage = async () => {
             Missões
           </h1>
           <p className="mb-6 text-center text-lg text-muted-foreground">
-            Ganhe pontos para completar missões.
+            Ganhe XP para completar missões.
           </p>
           {quests.map((quest) => {
-            const progress = (userProgress.points / quest.value) * 100;
+            const progress = Math.min(
+              (userProgress.points / quest.value) * 100,
+              100,
+            );
             return (
               <div
                 key={quest.value}

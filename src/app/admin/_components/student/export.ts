@@ -14,7 +14,15 @@ export const exportStudents = (records: RaRecord[]) => {
   ];
 
   downloadCsv("alunos", [
-    ["Nome", "E-mail", "Turma", "Acesso", ...titles, "Pontos", "Último login"],
+    [
+      "Nome",
+      "E-mail",
+      "Turma",
+      "Acesso",
+      ...titles,
+      "XP conquistado",
+      "Último login",
+    ],
     ...records.map((r) => [
       r.name,
       r.email,

@@ -1,5 +1,6 @@
 "use client";
 
+import { POINTS_PER_ANSWER } from "@/constants";
 import {
   challengeOptions,
   challenges,
@@ -91,6 +92,10 @@ export const Quiz = ({
   });
 
   const [selectedOption, setSelectedOption] = useState<number>();
+
+  // Questions already answered before give no new XP
+  const earned =
+    challenges.filter((item) => !item.completed).length * POINTS_PER_ANSWER;
 
   const challenge = challenges[activeIndex];
   const options = challenge?.challengeOptions ?? [];
@@ -211,7 +216,7 @@ export const Quiz = ({
             Parabéns! <br /> Você concluiu a lição.
           </h1>
           <div className="flex w-full items-center gap-x-4">
-            <ResultCard variant="points" value={challenges.length * 10} />
+            <ResultCard variant="points" value={earned} />
             <ResultCard variant="hearts" value={hearts} />
           </div>
         </div>

@@ -41,8 +41,8 @@ export const HeartsModal = () => {
             Seus corações acabaram!
           </DialogTitle>
           <DialogDescription className="text-center text-base">
-            Recupere corações na loja com seus pontos ou assine o Pro para ter
-            corações ilimitados.
+            Refaça uma atividade que você já concluiu: cada acerto devolve um
+            coração. Ou troque XP por corações na loja.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

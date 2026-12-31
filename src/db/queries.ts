@@ -1,7 +1,8 @@
 import { cache } from "react";
 
 import { auth, currentUser } from "@/lib/auth";
-import { desc, eq, sql } from "drizzle-orm";
+import { POINTS_TO_REFILL } from "@/constants";
+import { and, countDistinct, desc, eq, inArray, sql } from "drizzle-orm";
 import db from "./drizzle";
 import {
   admin,
@@ -63,6 +64,52 @@ export const canAnswerChallenge = async (challengeId: number) => {
 
   return !!row && canOpenCourse(row.courseId);
 };
+
+// Hearts can always be won back by doing a finished activity again. Until there
+// is one to do again, the refill is free, so a beginner never gets stuck.
+export const getRefillPrice = cache(async () => {
+  const { userId } = await auth();
+
+  if (!userId) return POINTS_TO_REFILL;
+
+  const started = db
+    .select({ id: challenges.lessonId })
+    .from(challengeProgress)
+    .innerJoin(challenges, eq(challenges.id, challengeProgress.challengeId))
+    .where(
+      and(
+        eq(challengeProgress.userId, userId),
+        eq(challengeProgress.completed, true),
+      ),
+    );
+
+  const finished = await db
+    .select({ courseId: units.courseId })
+    .from(lessons)
+    .innerJoin(units, eq(units.id, lessons.unitId))
+    .innerJoin(challenges, eq(challenges.lessonId, lessons.id))
+    .leftJoin(
+      challengeProgress,
+      and(
+        eq(challengeProgress.challengeId, challenges.id),
+        eq(challengeProgress.userId, userId),
+        eq(challengeProgress.completed, true),
+      ),
+    )
+    .where(inArray(lessons.id, started))
+    .groupBy(lessons.id, units.courseId)
+    .having(
+      eq(
+        countDistinct(challenges.id),
+        countDistinct(challengeProgress.challengeId),
+      ),
+    );
+  const access = await getCourseAccess();
+
+  return finished.some((l) => access.all || access.ids.has(l.courseId))
+    ? POINTS_TO_REFILL
+    : 0;
+});
 
 export const getUserProgress = cache(async () => {
   const { userId } = await auth();

@@ -1,17 +1,17 @@
 "use server";
 
-import { POINTS_TO_REFILL } from "@/constants";
 import db from "@/db/drizzle";
 import {
   canAnswerChallenge,
   canOpenCourse,
   getCourseById,
+  getRefillPrice,
   getUserProgress,
   getUserSubscription,
 } from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
 import { auth, currentUser, displayName } from "@/lib/auth";
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export const upsertUserProgress = async (courseId: number) => {
@@ -128,17 +128,27 @@ export const refilHearts = async () => {
     throw new Error("Hearts are already full");
   }
 
-  if (currentUserProgress.points < POINTS_TO_REFILL) {
-    throw new Error("Not Enough points");
-  }
+  const price = await getRefillPrice();
 
-  await db
+  // The balance is checked again here, so a double click never pays twice
+  const [paid] = await db
     .update(userProgress)
     .set({
       hearts: 5,
-      points: currentUserProgress.points - POINTS_TO_REFILL,
+      spent: sql`${userProgress.spent} + ${price}`,
     })
-    .where(eq(userProgress.userId, currentUserProgress.userId));
+    .where(
+      and(
+        eq(userProgress.userId, currentUserProgress.userId),
+        lt(userProgress.hearts, 5),
+        price
+          ? sql`${userProgress.points} - ${userProgress.spent} >= ${price}`
+          : undefined,
+      ),
+    )
+    .returning({ userId: userProgress.userId });
+
+  if (!paid) throw new Error("Not Enough points");
 
   revalidatePath("/shop");
   revalidatePath("/learn");

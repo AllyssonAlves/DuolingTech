@@ -28,7 +28,7 @@ const resources = {
       status: "Acesso",
       course: "Curso atual",
       percentage: "Progresso",
-      points: "Pontos",
+      points: "XP conquistado",
       hearts: "Corações",
       createdAt: "Cadastro",
       lastSignInAt: "Último login",

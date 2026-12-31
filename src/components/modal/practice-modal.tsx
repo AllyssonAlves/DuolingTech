@@ -36,8 +36,8 @@ export const PracticeModal = () => {
             Lição de prática
           </DialogTitle>
           <DialogDescription className="text-center text-base">
-            Refaça a lição para recuperar corações e ganhar pontos. Aqui você
-            não perde corações nem pontos.
+            Você já concluiu esta atividade. Refaça para revisar: cada acerto
+            devolve um coração. Aqui você não perde corações nem ganha XP novo.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

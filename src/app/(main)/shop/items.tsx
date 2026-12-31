@@ -1,79 +1,74 @@
 "use client";
 
 import { refilHearts } from "@/actions/user-progress";
-import { createStripeUrl } from "@/actions/user-subscription";
 import { Button } from "@/components/ui/button";
-import { POINTS_TO_REFILL } from "@/constants";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
 
 type Props = {
   hearts: number;
-  points: number;
-  hasActiveSubscription: boolean;
+  balance: number;
+  price: number;
 };
 
-export const Items = ({ hearts, hasActiveSubscription, points }: Props) => {
+export const Items = ({ hearts, balance, price }: Props) => {
   const [pending, setPending] = useState(false);
+  const isFull = hearts === 5;
+  const missing = price - balance;
 
   const onRefilHearts = () => {
-    if (pending || hearts === 5 || points < POINTS_TO_REFILL) {
-      return;
-    }
+    if (pending || isFull || missing > 0) return;
 
     setPending(true);
     refilHearts()
-      .catch(() => toast.error("Algo deu errado. Tente de novo."))
-      .finally(() => setPending(false));
-  };
-
-  const onUpgrade = () => {
-    setPending(true);
-    createStripeUrl()
-      .then((response) => {
-        if (response.data) {
-          window.location.href = response.data;
-        }
-      })
-      .catch(() => toast.error("Algo deu errado. Tente de novo."))
-      .finally(() => setPending(false));
+      // A soft refresh sometimes leaves the old numbers on the screen
+      .then(() => window.location.reload())
+      .catch(() => {
+        toast.error("Algo deu errado. Tente de novo.");
+        setPending(false);
+      });
   };
 
   return (
-    <ul className="w-full">
+    <div className="w-full">
+      <p className="pb-4 text-center font-bold text-orange-500">
+        Seu saldo: {balance.toLocaleString("pt-BR")} XP
+      </p>
       <div className="flex w-full items-center gap-x-4 border-t-2 p-4">
         <Image src="/heart.svg" alt="" width={60} height={60} />
         <div className="flex-1">
           <p className="text-base font-bold text-neutral-700 lg:text-xl">
-            Recuperar corações
+            Encher os corações
           </p>
+          {!isFull && price === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Grátis até você concluir a primeira atividade.
+            </p>
+          )}
+          {!isFull && missing > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Faltam {missing} XP. Você também pode refazer uma atividade
+              concluída: cada acerto devolve um coração.
+            </p>
+          )}
         </div>
         <Button
-          disabled={pending || hearts === 5 || points < POINTS_TO_REFILL}
+          disabled={pending || isFull || missing > 0}
           onClick={onRefilHearts}
         >
-          {hearts === 5 ? (
+          {isFull ? (
             "Cheio"
+          ) : price === 0 ? (
+            "Grátis"
           ) : (
             <div className="flex items-center">
-              <Image src="/points.svg" alt="Pontos" height={20} width={20} />
-              <p>{POINTS_TO_REFILL}</p>
+              <Image src="/points.svg" alt="" height={20} width={20} />
+              <p>{price} XP</p>
             </div>
           )}
         </Button>
       </div>
-      <div className="flex w-full items-center gap-x-4 border-t-2 p-4 pt-8">
-        <Image src="/unlimited.svg" alt="" height={60} width={60} />
-        <div className="flex-1">
-          <p className="text-base font-bold text-neutral-700 lg:text-xl">
-            Corações ilimitados
-          </p>
-        </div>
-        <Button disabled={pending} onClick={onUpgrade}>
-          {hasActiveSubscription ? "Gerenciar" : "Assinar"}
-        </Button>
-      </div>
-    </ul>
+    </div>
   );
 };

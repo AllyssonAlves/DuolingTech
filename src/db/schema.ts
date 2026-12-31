@@ -184,7 +184,10 @@ export const userProgress = pgTable("user_progress", {
     onDelete: "cascade",
   }),
   hearts: integer("hearts").notNull().default(5),
+  // All the XP ever earned. Missions and ranking use it, so it never goes down
   points: integer("points").notNull().default(0),
+  // XP already used in the shop. What is left is points - spent
+  spent: integer("spent").notNull().default(0),
 });
 
 export const userProgressRelations = relations(userProgress, ({ one }) => ({

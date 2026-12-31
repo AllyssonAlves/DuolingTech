@@ -1,6 +1,6 @@
 "use server";
 
-import { UserProgress } from "@/components/user-progress";
+import { POINTS_PER_ANSWER } from "@/constants";
 import db from "@/db/drizzle";
 import {
   canAnswerChallenge,
@@ -9,7 +9,7 @@ import {
 } from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export const upsertChallengeProgress = async (challengeId: number) => {
@@ -60,8 +60,8 @@ export const upsertChallengeProgress = async (challengeId: number) => {
     await db
       .update(userProgress)
       .set({
-        hearts: Math.min(currectUserProgress.hearts + 1, 5),
-        points: currectUserProgress.points + 10,
+        // Doing it again gives a heart back, but no new XP
+        hearts: sql`least(${userProgress.hearts} + 1, 5)`,
       })
       .where(eq(userProgress.userId, userId));
 
@@ -82,7 +82,7 @@ export const upsertChallengeProgress = async (challengeId: number) => {
   await db
     .update(userProgress)
     .set({
-      points: currectUserProgress.points + 10,
+      points: sql`${userProgress.points} + ${POINTS_PER_ANSWER}`,
     })
     .where(eq(userProgress.userId, userId));
 

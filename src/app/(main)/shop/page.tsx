@@ -2,27 +2,31 @@ import { SITE_NAME } from "@/constants";
 import { FeedWrapper } from "@/components/feed-wrapper";
 import { StickyWrapper } from "@/components/sticky-wrapper";
 import { UserProgress } from "@/components/user-progress";
-import { getUserProgress, getUserSubscription } from "@/db/queries";
+import {
+  getRefillPrice,
+  getUserProgress,
+  getUserSubscription,
+} from "@/db/queries";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import React from "react";
 import { Items } from "./items";
-import { Promo } from "@/components/promo";
 import { Quests } from "@/components/quests";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} | Loja`,
-  description: "Troque seus pontos por vantagens.",
+  description: "Troque seu XP por corações.",
 };
 
 const ShopPage = async () => {
   const userProgressData = getUserProgress();
   const userSubscriptionData = getUserSubscription();
 
-  const [userProgress, userSubscription] = await Promise.all([
+  const [userProgress, userSubscription, price] = await Promise.all([
     userProgressData,
     userSubscriptionData,
+    getRefillPrice(),
   ]);
 
   if (!userProgress || !userProgress.activeCourse) {
@@ -30,6 +34,7 @@ const ShopPage = async () => {
   }
 
   const isPro = !!userSubscription?.isActive;
+  const balance = Math.max(userProgress.points - userProgress.spent, 0);
 
   return (
     <div className="flex flex-row-reverse gap-[48px] px-6">
@@ -40,7 +45,6 @@ const ShopPage = async () => {
           points={userProgress.points}
           hasActiveSubscription={isPro}
         />
-        {!isPro && <Promo />}
         <Quests points={userProgress.points} />
       </StickyWrapper>
       <FeedWrapper>
@@ -50,13 +54,10 @@ const ShopPage = async () => {
             Loja
           </h1>
           <p className="mb-6 text-center text-lg text-muted-foreground">
-            Troque seus pontos por vantagens.
+            Troque seu XP por corações. Gastar aqui não diminui suas missões nem
+            sua posição no ranking.
           </p>
-          <Items
-            hearts={userProgress.hearts}
-            points={userProgress.points}
-            hasActiveSubscription={isPro}
-          />
+          <Items hearts={userProgress.hearts} balance={balance} price={price} />
         </div>
       </FeedWrapper>
     </div>

@@ -1,27 +1,12 @@
 // Site name shown on every page
 export const SITE_NAME = "DuolingoTech";
 
-export const POINTS_TO_REFILL = 10;
+// Every activity has 10 questions, so it is worth 100 XP
+export const POINTS_PER_ANSWER = 10;
 
-export const quests = [
-  {
-    title: "Ganhe 20 XP",
-    value: 20,
-  },
-  {
-    title: "Ganhe 50 XP",
-    value: 50,
-  },
-  {
-    title: "Ganhe 100 XP",
-    value: 100,
-  },
-  {
-    title: "Ganhe 500 XP",
-    value: 500,
-  },
-  {
-    title: "Ganhe 1000 XP",
-    value: 1000,
-  },
-];
+export const POINTS_TO_REFILL = 50;
+
+export const quests = [100, 500, 1000, 2500, 5000, 10_000].map((value) => ({
+  title: `Ganhe ${value.toLocaleString("pt-BR", { useGrouping: "always" })} XP`,
+  value,
+}));

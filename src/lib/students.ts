@@ -418,7 +418,7 @@ export const resetProgress = async (id: string) => {
     await tx.delete(challengeProgress).where(eq(challengeProgress.userId, id));
     await tx
       .update(userProgress)
-      .set({ points: 0, hearts: 5 })
+      .set({ points: 0, spent: 0, hearts: 5 })
       .where(eq(userProgress.userId, id));
   });
 };
